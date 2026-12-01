@@ -57,6 +57,9 @@ export function measure(page) {
     const controls = [...document.querySelectorAll("button, [role=button], select, input, [role=tablist]")]
       .filter((el) => {
         if (el.closest("[data-overlay]")) return false;
+        // A chart mark is a data point, not a density control: canon's charts are
+        // `<button>` per column for keyboard selection, and their height is the plot's.
+        if (el.closest("[data-chart]")) return false;
         if (el.matches(TOGGLE)) return false;
         // A tab trigger is measured through its track: the segmented control is the 32/36px tablist
         // and the trigger is a 24-28px cell inside it. Measuring both double-counts one control.
