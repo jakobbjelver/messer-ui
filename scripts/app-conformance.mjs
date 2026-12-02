@@ -284,7 +284,24 @@ function probeApp(page) {
     }
 
     const body = getComputedStyle(document.body);
+    // §13 — the identity slot carries the glyph, not the plate. `[data-brand-mark]` is AppShell's slot;
+    // a static front's brand link is the fallback, so the probe measures both ports.
+    const headerEl = document.querySelector("header");
+    const brandSlot = headerEl
+      ? headerEl.querySelector("[data-brand-mark]") ??
+        [...headerEl.querySelectorAll("a")].find((a) => a.querySelector("svg, img")) ??
+        null
+      : null;
+    const brandSvg = brandSlot?.querySelector("svg") ?? null;
+    const brandImg = brandSlot?.querySelector("img") ?? null;
     return {
+      brand: {
+        header: Boolean(headerEl),
+        slot: Boolean(brandSlot),
+        img: brandSlot ? brandSlot.querySelectorAll("img").length : 0,
+        svg: brandSlot ? brandSlot.querySelectorAll("svg").length : 0,
+        glyphSize: brandSvg ? Math.round(brandSvg.getBoundingClientRect().width * 10) / 10 : brandImg ? Math.round(brandImg.getBoundingClientRect().width * 10) / 10 : 0,
+      },
       body: {
         fontSize: body.fontSize,
         family: family(body.fontFamily),
@@ -426,10 +443,91 @@ async function probeFocus(page) {
   return fallback;
 }
 
+/* ── the phone bar (§16) ──────────────────────────────────────────────────── */
+
+// 390×844 is the reference phone. Below `sm` the bar is identity + actions + a menu button: the inline
+// nav must be hidden, the row must fit without a horizontal scroll, and the button must open a panel
+// whose rows are the same roots. Measured, not inferred — the desktop pass cannot see this bar.
+async function probePhone(page) {
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(200);
+  const out = await page.evaluate(() => {
+    // The document's own width is measured first, before the header: a single unbreakable token inside
+    // a stack (a grid's implicit track is `auto`, which is min-content) widens the whole page, and that
+    // is the defect this probe exists to catch. Only the widest offender is reported — it is the one to
+    // fix, and a list of ancestors ending at the same pixel is noise.
+    const vw = innerWidth;
+    let widest = null;
+    for (const el of document.querySelectorAll("body *")) {
+      const cs = getComputedStyle(el);
+      // A deliberately scrolling box (a wide table) is not page overflow; it is the fix for it.
+      if (["auto", "scroll", "hidden", "clip"].includes(cs.overflowX)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.right > vw + 1 && (!widest || r.right > widest.right)) {
+        widest = {
+          right: Math.round(r.right),
+          tag: el.tagName.toLowerCase(),
+          cls: String(el.className || "").slice(0, 60),
+          text: (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 40),
+        };
+      }
+    }
+    const width = { vw, docScroll: document.documentElement.scrollWidth, widest };
+
+    const header = document.querySelector("header");
+    if (!header) return { header: false, ...width };
+    const row = header.querySelector("[data-shell-row]") ?? header.firstElementChild;
+    const nav = header.querySelector("nav");
+    const menu = header.querySelector("[data-shell-menu]");
+    const visible = (el) =>
+      !!el && getComputedStyle(el).display !== "none" && el.getBoundingClientRect().width > 0.5;
+    return {
+      header: true,
+      ...width,
+      headerScroll: header.scrollWidth - header.clientWidth,
+      rowScroll: row ? row.scrollWidth - row.clientWidth : 0,
+      navVisible: visible(nav),
+      navScroll: nav ? nav.scrollWidth - nav.clientWidth : 0,
+      menu: Boolean(menu),
+      menuW: menu ? Math.round(menu.getBoundingClientRect().width) : 0,
+      menuH: menu ? Math.round(menu.getBoundingClientRect().height) : 0,
+      barH: Math.round(header.getBoundingClientRect().height),
+    };
+  });
+  // Open the panel and measure it: a menu that does not open is worse than a scrolling nav.
+  if (out.menu) {
+    await page.click("[data-shell-menu]");
+    await page.waitForTimeout(120);
+    out.panel = await page.evaluate(() => {
+      const panel = document.querySelector("#messer-shell-menu");
+      if (!panel) return null;
+      const links = [...panel.querySelectorAll("a")];
+      return {
+        rows: links.length,
+        rowH: links.length ? Math.round(links[0].getBoundingClientRect().height) : 0,
+        width: Math.round(panel.getBoundingClientRect().width),
+        expanded: document.querySelector("[data-shell-menu]")?.getAttribute("aria-expanded"),
+      };
+    });
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+    // The panel may be unmounted (React) or hidden (the static port), so measure visibility, not existence.
+    out.closedByEscape = !(await page.evaluate(() => {
+      const panel = document.querySelector("#messer-shell-menu");
+      if (!panel) return false;
+      const box = panel.getBoundingClientRect();
+      return panel.hidden !== true && box.height > 0.5;
+    }));
+  }
+  if (viewport) await page.setViewportSize(viewport);
+  return out;
+}
+
 /* ── assertions ───────────────────────────────────────────────────────────── */
 
 function assertPage(run) {
-  const { tag, got, states, hover, focus } = run;
+  const { tag, got, states, hover, focus, phone } = run;
   const fails = [];
   const warns = [];
 
@@ -548,6 +646,60 @@ function assertPage(run) {
     }
   }
 
+  // §13 — the identity slot is one glyph. An `<img>` there is the favicon plate: it reads as a second,
+  // boxed logo beside the wordmark, and it is how half the family ended up looking like another family.
+  if (got.brand?.header && got.brand.slot) {
+    if (got.brand.img > 0) {
+      fails.push(`${tag}: §13 the header brand is an <img> (the favicon plate) — pass the brand glyph`);
+    } else if (got.brand.svg === 0) {
+      fails.push(`${tag}: §13 the header brand slot is empty`);
+    } else if (Math.abs(got.brand.glyphSize - 20) > 0.6) {
+      fails.push(`${tag}: §13 the brand glyph is ${got.brand.glyphSize}px (20px)`);
+    }
+  }
+
+  // §16 — the document itself does not scroll sideways on a phone. This was a warning until an estate
+  // app shipped a 936-character verify line with a sha256 in it: `npm run conformance:url` stayed green,
+  // the page scrolled sideways at 390px, and nobody reads a warned row. A wide table inside
+  // `overflow-x-auto` is fine; the *page* widening is the failure, so the offender is named.
+  if (phone?.vw && phone.docScroll > phone.vw + 1) {
+    const w = phone.widest;
+    fails.push(
+      `${tag}: §16 the page is ${phone.docScroll}px wide on a ${phone.vw}px phone` +
+        (w ? ` — widest is <${w.tag} class="${w.cls}"> ending at ${w.right}px: "${w.text}"` : ""),
+    );
+  }
+
+  // §16 — the phone bar: no inline nav, no horizontal overflow, one menu button that opens the roots.
+  if (phone?.header) {
+    if (phone.headerScroll > 1) {
+      fails.push(`${tag}: §16 the header overflows a ${phone.vw}px phone (${phone.headerScroll}px)`);
+    }
+    if (phone.rowScroll > 1) {
+      fails.push(`${tag}: §16 the bar's row scrolls ${phone.rowScroll}px at ${phone.vw}px`);
+    }
+    if (phone.navVisible && phone.navScroll > 1) {
+      fails.push(`${tag}: §16 the phone bar keeps a scrolling inline nav (${phone.navScroll}px hidden) — use the menu`);
+    }
+    if (!phone.menu) {
+      fails.push(`${tag}: §16 no menu button on the phone bar`);
+    } else {
+      if (phone.menuW !== 32 || phone.menuH !== 32) {
+        fails.push(`${tag}: §16 the menu button is ${phone.menuW}×${phone.menuH} (32×32)`);
+      }
+      if (!phone.panel) {
+        fails.push(`${tag}: §16 the menu button opened no panel`);
+      } else {
+        if (phone.panel.expanded !== "true") fails.push(`${tag}: §16 the menu button does not report aria-expanded`);
+        if (phone.panel.rows === 0) fails.push(`${tag}: §16 the menu panel carries no destinations`);
+        if (phone.panel.rowH !== 36 && phone.panel.rowH !== 32) {
+          fails.push(`${tag}: §16 menu row is ${phone.panel.rowH}px (32 or 36)`);
+        }
+      }
+      if (phone.closedByEscape === false) warns.push(`${tag}: §16 Escape does not close the menu`);
+    }
+  }
+
   return { fails, warns, slowest };
 }
 
@@ -603,6 +755,7 @@ for (const theme of themes) {
       run.states = await probeStates(page, contract);
       run.focus = await probeFocus(page);
       run.hover = await probeHover(page);
+      run.phone = await probePhone(page);
       const verdict = assertPage(run);
       run.fails = verdict.fails;
       run.warns = verdict.warns;

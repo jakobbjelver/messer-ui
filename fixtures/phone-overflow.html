@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>phone-overflow fixture — a stack that is wider than the phone</title>
+<!--
+  The defect this fixture proves app-conformance catches: a vertical stack written as a bare `grid`
+  has an implicit `auto` track, whose minimum is min-content. One unbreakable token — a sha256 in a
+  verify line, exactly what an estate app shipped — widens the track, every ancestor and the document,
+  so the page scrolls sideways at 390 px while every other canon probe stays green.
+
+  The fix (canon §16): the stack declares `grid-template-columns: minmax(0, 1fr)` and token-bearing
+  text carries `overflow-wrap: anywhere`.
+
+  Proven by scripts/check-selftest.mjs: app-conformance must fail this page with a §16 width violation.
+-->
+<style>
+  body { margin: 0; font: 14px system-ui; }
+  header { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border-bottom: 1px solid #ddd; }
+  /* the violation: a bare grid = one min-content-sized track */
+  .stack { display: grid; gap: 8px; padding: 16px; }
+  .row { border: 1px solid #ddd; padding: 8px; }
+  .mono { font-family: ui-monospace, monospace; font-size: 11px; }
+</style>
+</head>
+<body>
+<header><span>fixture</span><nav><a href="#">Now</a><a href="#">Jobs</a></nav></header>
+<main>
+  <div class="stack">
+    <div class="row">
+      <span>messer-request-games: 3 conformance finding(s)</span>
+      <span class="mono">&#10003; docker image inspect .Created -&gt; sha256:82e76a800920370d83e2f50c6946d3c420954b0bd417dbb96f7911513fa05620</span>
+    </div>
+  </div>
+</main>
+</body>
+</html>

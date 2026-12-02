@@ -96,4 +96,28 @@ if (!r16ok) {
 }
 fs.rmSync(tmpApp, { recursive: true, force: true });
 
-console.log(`\nselftest  ${seen.length + (r16ok ? 1 : 0)}/${EXPECT.length + 1} checks fired as expected ✓`);
+// §16's phone width is a URL-driven assertion (a fixture sink only overflows at 390), so it is proven
+// against its own fixture: app-conformance must fail the page and name the widest offending element.
+// A gate that cannot be shown failing is not a gate.
+const phoneServer = await serve(ROOT);
+const phoneChild = spawn(
+  process.execPath,
+  [path.join(ROOT, "scripts/app-conformance.mjs"), "--url", `${phoneServer.url}/fixtures/phone-overflow.html`, "--theme", "light"],
+  { stdio: ["ignore", "pipe", "pipe"] },
+);
+let phoneOut = "";
+phoneChild.stdout.on("data", (d) => (phoneOut += d));
+phoneChild.stderr.on("data", (d) => (phoneOut += d));
+const phoneCode = await new Promise((resolve) => phoneChild.on("close", resolve));
+phoneServer.close();
+const phoneLine = phoneOut.split("\n").find((l) => l.includes("§16 the page is"));
+const phoneOk = phoneCode !== 0 && Boolean(phoneLine) && /widest is </.test(phoneLine);
+console.log(`  ${phoneOk ? "✓" : "✗"} ${"§16 phone".padEnd(12)} a page wider than a 390px phone (exit ${phoneCode})`);
+if (!phoneOk) {
+  console.error("       expected a §16 phone-width failure, got:", phoneOut.slice(0, 400));
+  process.exitCode = 1;
+} else {
+  console.log(`       ${phoneLine.trim()}`);
+}
+
+console.log(`\nselftest  ${seen.length + (r16ok ? 1 : 0) + (phoneOk ? 1 : 0)}/${EXPECT.length + 2} checks fired as expected ✓`);

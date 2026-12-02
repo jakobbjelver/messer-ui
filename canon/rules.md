@@ -237,6 +237,14 @@ Every project has one mark, generated from its brand file — never drawn by han
 The mark is the only place a project's identity may be a picture. Everything else is type, space and
 one accent.
 
+**The header carries the glyph, not the plate.** A shell's identity slot (`AppShell.brand.mark`) is the
+project's Phosphor glyph, 20 px, `--foreground`, beside the wordmark — one icon. The plate is the
+favicon, the apple-touch icon and the OG image; at 20 px inside a 48 px bar it reads as a second, boxed
+logo competing with the name, and the family then looks like two families (portal, crate, host, lists
+and ai-router drew the plate while transcode, gura and news drew the glyph). Pass
+`<FilmSlate weight="fill" />`, never `<img src="/favicon.svg">` — `app-conformance` and `blocks` fail on
+an `<img>` in the brand slot.
+
 ## 14. What a project may choose
 
 | Variable | Fixed | Chosen |
@@ -347,6 +355,26 @@ widths at once (a nested narrower strip under a wider container is a bug, not a 
 - `AppShell` takes `container` (`default` | `narrow` | `wide` | `none`) and a page renders
   `PageContainer` with the same value. The shell and the page must not disagree — hence both read the
   same prop/token rather than each carrying a number.
+- **Below `sm` the bar is identity, actions and a menu — never a scrolling nav.** Six roots at 12.5 px
+  are ~470 px of links; a 390 px phone had 250 px left for them, so the strip scrolled, the last roots
+  were off-screen and the one being scrolled past was cut in half. `AppShell` hides the inline nav below
+  `sm` and keeps it one tap away: a 32 px square menu button at the row's end
+  (Phosphor `List`/`X`, hairline border, `aria-expanded`, `aria-controls`), and a panel under the bar of
+  full-width 36 px rows carrying the sidebar's selected state (tint + 2 px left rule at the gutter). The
+  panel closes on navigate, on `Escape`, and when the viewport crosses to `sm`; a waiting `NavBadge`
+  puts a 6 px accent dot on the button, because work waiting on the person must not hide behind a menu.
+  No drawer and no sheet: the panel is part of the header, so it drags in no overlay and no `@/lib/utils`.
+  *(review rule until `chrome-check` measures the phone bar)*
+- **The page does not scroll sideways at 390 px — the width is a rule, not a taste.** A positive page
+  is a defect an app ships for months, because a phone shows one column and the overflow is off-screen.
+  It is almost never the element you would guess: a vertical stack written `grid gap-4` has an
+  **implicit `auto` track**, whose minimum is *min-content*, so one unbreakable token — a sha256 in a
+  verify line, a scene name, a CVE list — widens every ancestor and the document with it. Two fixes,
+  and a stack usually needs both: a stack declares its track (`grid-cols-1`, i.e. `minmax(0,1fr)`) so
+  it can be narrower than its longest word, and token-bearing text carries `overflow-wrap: anywhere`
+  (`break-words` is not enough — `break-word` is ignored by intrinsic sizing; `anywhere` is not).
+  A wide table is exempt when it sits in its own `overflow-x-auto`; *its* scroll is the fix. Measured at
+  390 px on every run: `app-conformance` fails the page, naming the widest offending element.
 - **Body copy** inside any stop caps at `72ch`. A table or a board may use the full stop.
 - **Empty states have a vertical home.** A page-level empty state is horizontally centred in the
   content stop and starts directly under the page header, not at the vertical middle of a tall page:
