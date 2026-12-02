@@ -294,6 +294,16 @@ function probeApp(page) {
       : null;
     const brandSvg = brandSlot?.querySelector("svg") ?? null;
     const brandImg = brandSlot?.querySelector("img") ?? null;
+    // The glyph's ink, and what it sits on: an inline svg with no `fill` paints black, so a brand
+    // glyph on a dark bar is invisible while every geometry probe stays green (messer-projects did
+    // exactly that). `fill` on the <svg> is inherited by its paths unless a path carries its own.
+    const inkOf = (el) => {
+      if (!el) return null;
+      const own = getComputedStyle(el).fill;
+      const paths = [...el.querySelectorAll("path")].map((p) => getComputedStyle(p).fill);
+      return { svg: own, paths };
+    };
+    const barBg = headerEl ? getComputedStyle(headerEl).backgroundColor : null;
     return {
       brand: {
         header: Boolean(headerEl),
@@ -301,6 +311,8 @@ function probeApp(page) {
         img: brandSlot ? brandSlot.querySelectorAll("img").length : 0,
         svg: brandSlot ? brandSlot.querySelectorAll("svg").length : 0,
         glyphSize: brandSvg ? Math.round(brandSvg.getBoundingClientRect().width * 10) / 10 : brandImg ? Math.round(brandImg.getBoundingClientRect().width * 10) / 10 : 0,
+        ink: inkOf(brandSvg),
+        barBg,
       },
       body: {
         fontSize: body.fontSize,
@@ -648,6 +660,19 @@ function assertPage(run) {
 
   // §13 — the identity slot is one glyph. An `<img>` there is the favicon plate: it reads as a second,
   // boxed logo beside the wordmark, and it is how half the family ended up looking like another family.
+  const rgb = (value) => {
+    const m = String(value ?? "").match(/rgba?\(([^)]+)\)/);
+    if (!m) return null;
+    const [r, g, b, a = 1] = m[1].split(",").map((v) => Number(v.trim()));
+    return { r, g, b, a: Number(a) };
+  };
+  const luminance = ({ r, g, b }) => {
+    const channel = (v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+  };
   if (got.brand?.header && got.brand.slot) {
     if (got.brand.img > 0) {
       fails.push(`${tag}: §13 the header brand is an <img> (the favicon plate) — pass the brand glyph`);
@@ -655,6 +680,21 @@ function assertPage(run) {
       fails.push(`${tag}: §13 the header brand slot is empty`);
     } else if (Math.abs(got.brand.glyphSize - 20) > 0.6) {
       fails.push(`${tag}: §13 the brand glyph is ${got.brand.glyphSize}px (20px)`);
+    } else {
+      // §13 — the glyph must be ink on the bar, not the browser's default black. A path that keeps a
+      // hardcoded fill, or an inline svg with no `fill` at all, disappears on a dark surface.
+      const bg = rgb(got.brand.barBg);
+      const inks = [got.brand.ink?.svg, ...(got.brand.ink?.paths ?? [])].map(rgb).filter(Boolean);
+      const worst = inks.length
+        ? Math.min(...inks.map((ink) => {
+            if (!bg || ink.a < 0.5) return 21; // a transparent fill inherits; nothing to measure
+            const [hi, lo] = [luminance(ink), luminance(bg)].sort((a, b) => b - a);
+            return (hi + 0.05) / (lo + 0.05);
+          }))
+        : null;
+      if (worst !== null && worst < 3) {
+        fails.push(`${tag}: §13 the brand glyph is invisible on the bar (contrast ${worst.toFixed(2)}:1, need 3)`);
+      }
     }
   }
 
