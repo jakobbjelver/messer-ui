@@ -360,7 +360,7 @@ const blockItems = [
     name: "app-shell",
     title: "Messer UI — app shell",
     description:
-      "Sidebar or topbar frame: brand mark, nav with aria-current and an accent rule, user block and version footer. Presentational: pass `active` and `linkComponent` — no framework imports.",
+      "Sidebar or topbar frame: one brand glyph (never a logo plate), nav with aria-current and an accent rule, and a phone bar that folds the nav into a 32px menu button instead of scrolling it. Presentational: pass `active` and `linkComponent` — no framework imports.",
     files: [{ path: "registry/app-shell/app-shell.tsx", type: "registry:ui", target: "components/ui/app-shell.tsx" }],
     dependencies: [],
   },

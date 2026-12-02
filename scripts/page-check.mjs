@@ -154,7 +154,24 @@ const measurePage = async () => {
   };
 
   const header = document.querySelector("header");
-  const navLinks = header ? [...header.querySelectorAll("nav a")].filter((a) => (a.getAttribute("href") ?? "").startsWith("#")) : [];
+  // The bar's links and the phone menu's links are the same list, rendered twice (§16). The order check
+  // runs once over the unique hrefs; a second assertion proves the two lists agree rather than letting
+  // one copy drift while the other keeps the rule green.
+  const headerLinks = header
+    ? [...header.querySelectorAll("nav a")].filter((a) => (a.getAttribute("href") ?? "").startsWith("#"))
+    : [];
+  const menuEl = document.getElementById("messer-shell-menu");
+  const menuLinks = menuEl
+    ? [...menuEl.querySelectorAll("a")].filter((a) => (a.getAttribute("href") ?? "").startsWith("#"))
+    : [];
+  const menuHrefs = menuLinks.map((a) => a.getAttribute("href").slice(1));
+  const seenHref = new Set();
+  const navLinks = headerLinks.filter((a) => {
+    const href = a.getAttribute("href");
+    if (seenHref.has(href)) return false;
+    seenHref.add(href);
+    return true;
+  });
   const sections = [...document.querySelectorAll("main section[id]")].map((s) => s.id);
 
   const rail = document.querySelector(".pg-rail");
@@ -249,6 +266,7 @@ const measurePage = async () => {
 
   return {
     nav: navLinks.map((a) => ({ href: a.getAttribute("href").slice(1), label: text(a) })),
+    menu: { present: Boolean(menuEl), hrefs: menuHrefs },
     sections,
     rail: rail
       ? {
@@ -341,6 +359,12 @@ function judge(m) {
   ok(m.nav.length > 0, "§16 the header nav has no in-page link");
   ok(idx.every((i) => i >= 0), `§21 a nav item points at no section on this page (${m.nav.filter((n, i) => idx[i] < 0).map((n) => n.href).join(", ")})`);
   ok(idx.every((v, i) => i === 0 || v > idx[i - 1]), `§16 the nav order does not follow the document (${m.nav.map((n) => n.href).join(" → ")} vs ${m.sections.join(" → ")})`);
+  // The phone menu is the same destinations as the bar. A panel that lists a different set is a second
+  // navigation, and the two drift the moment one is edited.
+  if (m.menu?.present) {
+    const want = m.nav.map((n) => n.href).join(",");
+    ok(m.menu.hrefs.join(",") === want, `§16 the phone menu lists ${m.menu.hrefs.join(" → ") || "nothing"} (the bar has ${want})`);
+  }
 
   // A3/A4 — one contents rail, no track, no trailer, two-digit numerals on top-level entries.
   ok(m.rail.present, "the page has no .pg-rail contents rail");

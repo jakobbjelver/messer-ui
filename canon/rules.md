@@ -544,8 +544,9 @@ repository — carries a Phosphor `ArrowUpRight` after its label.
 - **A root path is a nav item, not an in-page link.** Every root room is in the shell's nav; a card,
   footer or header action is never the only route to a root (`System →`, `Edit taste →`). Settings and
   System are the exception: they are chrome-level controls in the shell's `actions` (§22), not root
-  rooms. The bar fits every root at 390 px; if it cannot, a root menu is a named exception, never a
-  silent hide. *(review rule)*
+  rooms. Every root stays reachable at 390 px: at that width the shell folds the nav into the phone
+  menu of §16 ("the phone bar"), and a root that is neither in the bar nor in the menu is a silent
+  hide. *(review rule)*
 - The same geometry applies in a React shell and a generated static document; the markup differs,
   the affordance does not.
 
