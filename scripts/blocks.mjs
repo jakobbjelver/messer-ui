@@ -53,11 +53,28 @@ const APP_DIR = (() => {
   return i > -1 ? process.argv[i + 1] : null;
 })();
 
+// The declaration an app carries about itself: `.messer-ui.json` in its own root.
+// `wip` and `blockDeviations` used to live only in the private ledger, so on a runner — where
+// the ledger does not exist — every declared deviation read as drift and twelve repos went red
+// for a reason that was written down in a file CI could not see. The app's own copy wins.
+function declaration(dir) {
+  const file = path.join(dir, ".messer-ui.json");
+  if (!fs.existsSync(file)) return {};
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (err) {
+    console.error(`.messer-ui.json does not parse: ${err.message}`);
+    return {};
+  }
+}
+
 const apps = APP_DIR
   ? (() => {
       const dir = path.resolve(APP_DIR);
       const hit = allApps.find((a) => path.basename(a.path) === path.basename(dir));
-      return [hit ? { ...hit, path: dir } : { id: path.basename(dir), path: dir, brand: null, shell: null }];
+      const own = declaration(dir);
+      const base = hit ? { ...hit } : { id: path.basename(dir), brand: null, shell: null };
+      return [{ ...base, ...own, path: dir }];
     })()
   : allApps;
 
@@ -65,6 +82,9 @@ const rows = [];
 for (const app of apps) {
   const dir = app.path.replace("~", process.env.HOME ?? "~");
   if (!fs.existsSync(dir)) continue;
+  const own = declaration(dir);
+  const blockDeviations = { ...(app.blockDeviations ?? {}), ...(own.blockDeviations ?? {}) };
+  const wip = own.wip ?? app.wip;
   // Only `components/ui/**` holds installed blocks: an app's own `components/theme-toggle.tsx` is
   // not our block and must not be measured against it.
   const files = walk(dir).filter((f) => f.endsWith(".tsx") && f.includes(`${path.sep}ui${path.sep}`));
@@ -78,13 +98,13 @@ for (const app of apps) {
     const want = fs.readFileSync(item.source, "utf8").replace(/\r\n/g, "\n").trimEnd();
     // A declared deviation is not drift: `blockDeviations` in apps.json carries the reason, the same
     // way `MESSER.md` carries a rule deviation. A WIP app is reported but not gated.
-    const declared = app.blockDeviations?.[item.name] ?? null;
+    const declared = blockDeviations[item.name] ?? null;
     for (const hit of hits) {
       const got = fs.readFileSync(hit, "utf8").replace(/\r\n/g, "\n").trimEnd();
       const file = path.relative(dir, hit);
       if (got === want) rows.push({ app: app.id, block: item.name, status: "match", file });
       else if (declared) rows.push({ app: app.id, block: item.name, status: "deviation", file, reason: declared });
-      else if (app.wip) rows.push({ app: app.id, block: item.name, status: "wip", file });
+      else if (wip) rows.push({ app: app.id, block: item.name, status: "wip", file });
       else rows.push({ app: app.id, block: item.name, status: "differs", file });
     }
   }
