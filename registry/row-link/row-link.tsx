@@ -20,8 +20,12 @@ type RowLinkTargetProps = {
  * a row's own controls swallows their clicks. The title anchor plus an inset pseudo-element is the
  * shape that keeps both.
  *
- * In a `<table>` the later cells paint over the pseudo-element, so a table row needs a row-level
- * click handler as well (the archive does); on a div-based list the overlay owns the whole target.
+ * Never in a table row: WebKit computes `position: relative` on a `<tr>` as `static`, so the
+ * overlay resolves against the initial containing block and covers the viewport — in Safari every
+ * click on the page, whitespace included, followed that row. A `<table>` row therefore uses the
+ * title anchor plus a row-level click handler and no overlay; on a div-based list the overlay owns
+ * the whole target. (`transform`, `will-change`, `contain` and `isolation` on the row do not repair
+ * the containing block either; only `display: grid` does, which destroys the table.)
  *
  * `dir="prev"` is the same row read backwards: the arrow leads the label and points left, because a
  * "previous" that points forward misstates where the click goes. An external row is always forward.

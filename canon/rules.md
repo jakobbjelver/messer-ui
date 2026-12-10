@@ -392,6 +392,13 @@ widths at once (a nested narrower strip under a wider container is a bug, not a 
   (`group-hover:underline`), not only on the title's own hover. A control inside the row is
   `relative z-10` and owns its click. Never an `onClick` on the row: the anchor keeps ctrl-click,
   middle-click and the keyboard. *(review rule)*
+- **A `<table>` row is the exception to that overlay.** WebKit computes `position: relative` on a
+  `<tr>` as `static`, so the inset pseudo-element resolves against the viewport: in Safari it covers
+  the whole page and every click, whitespace included, follows whichever row rendered last. A table
+  row keeps the title anchor and spreads the rest of the hit area with an `onClick` that follows that
+  anchor, leaving modified clicks, middle clicks, inner controls and a live text selection alone.
+  `transform`, `will-change`, `contain` and `isolation` on the row do not repair the containing
+  block; only `display: grid` does, and that destroys the table. *(review rule)*
 - **A long list is not a wall.** Over 12 rows, show the first 8–12 with a count and
   `SeeMoreButton`/`useSeeMore` (`Show all N` / `Show fewer`); a list at or below the limit has no See
   more control. *(review rule)*
