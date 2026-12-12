@@ -1,0 +1,12 @@
+{
+  "project": "sound",
+  "title": "Sound",
+  "pitch": "Four discs on a wall, one playing. A music player, not a control panel.",
+  "mark": {
+    "glyph": "VinylRecord"
+  },
+  "accent": {
+    "light": "oklch(0.30 0.008 260)",
+    "dark": "oklch(0.92 0.004 260)"
+  }
+}
