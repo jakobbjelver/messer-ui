@@ -39,7 +39,7 @@ export function Time({ value, mode = "relative", locale = "en-GB", className }: 
   return (
     <time
       dateTime={date.toISOString()}
-      title={mode === "both" ? undefined : absolute}
+      aria-label={absolute}
       className={[
         "font-mono text-xs tabular-nums text-[var(--text-2)]",
         className ?? "",

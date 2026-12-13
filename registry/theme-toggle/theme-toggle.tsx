@@ -32,7 +32,6 @@ export function ThemeToggle({
       data-slot="theme-toggle"
       data-dark={dark ? "" : undefined}
       aria-label={text}
-      title={text}
       onClick={onToggle}
       className="group/theme relative grid size-8 shrink-0 cursor-pointer place-items-center border border-border bg-[var(--surface)] text-[var(--foreground)] transition-[background-color,border-color,color] duration-150 hover:bg-[var(--surface-2)]"
     >
