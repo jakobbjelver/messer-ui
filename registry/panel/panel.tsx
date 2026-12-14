@@ -106,6 +106,33 @@ export function Panel({
   // never fight the content's own scroll.
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  // Scroll-edge shade: the bands live on a wrapper over the scroller, so content
+  // (images included) passes under them and they never scroll away.
+  useEffect(() => {
+    if (!open || tabbed) return;
+    const el = bodyRef.current;
+    const wrap = wrapRef.current;
+    if (!el || !wrap) return;
+    const update = () => {
+      wrap.toggleAttribute("data-edge-t", el.scrollTop > 2);
+      wrap.toggleAttribute("data-edge-b", el.scrollTop + el.clientHeight < el.scrollHeight - 2);
+    };
+    const onScroll = () => requestAnimationFrame(update);
+    el.addEventListener("scroll", onScroll, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    const mo = new MutationObserver(update);
+    mo.observe(el, { childList: true, subtree: true, characterData: true });
+    update();
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      ro.disconnect();
+      mo.disconnect();
+    };
+  }, [open, tabbed, children]);
   const gesture = useRef<{ y: number; t: number; live: boolean } | null>(null);
 
   const dragStart = (event: React.PointerEvent) => {
@@ -207,8 +234,10 @@ export function Panel({
         {tabbed ? (
           children
         ) : (
-          <div data-slot="panel-body" className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
-            {children}
+          <div data-slot="panel-scrollwrap" ref={wrapRef} className="relative min-h-0 flex-1">
+            <div data-slot="panel-body" ref={bodyRef} className="h-full overflow-y-auto overflow-x-hidden">
+              {children}
+            </div>
           </div>
         )}
 
