@@ -1,7 +1,7 @@
 {
   "project": "sound",
   "title": "Sound",
-  "pitch": "Four discs on a wall, one playing. A music player, not a control panel.",
+  "pitch": "Four discs on a wall, one playing. A player, not a panel.",
   "mark": {
     "glyph": "VinylRecord"
   },
