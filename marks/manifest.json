@@ -1,4 +1,14 @@
 {
+  "actions": {
+    "favicon.svg": "sha256:2056edb18ce3eb5e8e02feb3d79e678302e85b02cd6700e42f5e7eb8dc5c1a74",
+    "favicon-dark.svg": "sha256:0ed314f71c4ee53305febc512cd645c079eb9f2159684316a3595b108e0e0395",
+    "favicon-32.png": "sha256:93e8b3be00339890ed2ba90fb779de88de90ced4aa39042c53c0de5162f2ce0e",
+    "apple-touch-icon.png": "sha256:9705ea0bd72cc9291be5a8cdc13274cffa4a0bc2ef1e83ca4331d710f5fbaee2",
+    "banner": {
+      "hash": "sha256:32cb3694725f6b4dbf9fa2a3a59cea80e1995bfec1c582625c91f56249fc588c",
+      "pitch": "Every workflow in the estate, one page, with its output."
+    }
+  },
   "ai-router": {
     "favicon.svg": "sha256:d6dbbe002eaf2757a2e50c306f98fdb4674dbecdfab07376b211e440f56ad583",
     "favicon-dark.svg": "sha256:74d7d24397cc78f0e7051df14cbd54bcc4f9185c84083c002c4f9000f8c1f2d3",
@@ -16,6 +26,16 @@
       "pitch": "Eight records at a time; keep only what stays."
     }
   },
+  "frame": {
+    "favicon.svg": "sha256:2079f47fa4fbf951794a6a3d6ded8720e78c7e2ef909e6ddb89565cdb04fba16",
+    "favicon-dark.svg": "sha256:fe0cc19584fcb4abcfc93120c290cf4fdbc36b7392927ee6c0dfdec034799cac",
+    "favicon-32.png": "sha256:2f3710b9ab8b27ca3cf1f65c71946e5c9d425b0e64ad91e80a25b57874d44efd",
+    "apple-touch-icon.png": "sha256:1d63f79d4cf1cd4888bb76a483893dd0358799270b3bc3d8e442019fc96e8646",
+    "banner": {
+      "hash": "sha256:176bb5ee166e16b2cf5f9add5627e57dc7083edd24bc5c4a6d7b6aeea9adf2c9",
+      "pitch": "The wall as a painting, and a remote in your pocket."
+    }
+  },
   "gura": {
     "favicon.svg": "sha256:b95a1431cdcea0161dc63f64b81b0ee3de6d915edfb0e61a4022bd5499e975e7",
     "favicon-dark.svg": "sha256:c56cae7763e4c34e5709b2d7746739856637a80b61a613a1c1aba6990e25d11b",
@@ -24,6 +44,16 @@
     "banner": {
       "hash": "sha256:9935ea1b89d64760a962872bd70fe8ee36abb2b59e7890298ba1d8bda064a666",
       "pitch": "Guitar practice: sessions, shapes, songs and a log."
+    }
+  },
+  "host": {
+    "favicon.svg": "sha256:1e81bee306d93962e976d9cfd3ab1bdbf8fe58ec9a503a6250f5c4346881c9d0",
+    "favicon-dark.svg": "sha256:a44b724e8543bdbf82b8b7bd72d5f97c01da066116e93c531a6875cb0e6d69c1",
+    "favicon-32.png": "sha256:5f6cf95a01c02a42f3b0ddbef26c378ba15710a33675b76086877a078ea00dcc",
+    "apple-touch-icon.png": "sha256:5b141e092903ead1c2216802b0d28f02eff58499a081e8248a39275859215f23",
+    "banner": {
+      "hash": "sha256:3e088228de6d0c76b9a973399552655f77efec818d28dafd763b4b1a1d857a10",
+      "pitch": "Every running service, one schedule, one place to act."
     }
   },
   "jara": {
@@ -45,6 +75,13 @@
       "hash": "sha256:83fc4aa27177c4fa111a5e7fff7eaba8fbc0f78df872a0f86b64b63c85f425c3",
       "pitch": "A season board for the artists you actually listen to."
     }
+  },
+  "lists": {
+    "favicon.svg": "sha256:cd2a50a46792d9638dbdabd3f3a0b31d4ea9e90a8545aaa0f1bc1fd0bf9c8027",
+    "favicon-dark.svg": "sha256:c0e01b527f73848315b0049253396a88c372b8323778873039a36199b3c9d055",
+    "favicon-32.png": "sha256:280b79f8b78e4515ec62767f98373790356a82483b0a447996e0d94e0aa11947",
+    "apple-touch-icon.png": "sha256:86b5ed1a3c419fcf6b6a6f61d622aa75b4f082555fde4bd2abc0978c417db081",
+    "banner": null
   },
   "llm": {
     "favicon.svg": "sha256:d4e1885716829ae2aa627f8f91a7a0d51f47d7d2e690cdf2639e114901612180",
@@ -120,6 +157,16 @@
     "favicon-32.png": "sha256:5f83ed67ecf3b5355b52b0991c535e7272ebaddd2e64210f14c758c4404c3778",
     "apple-touch-icon.png": "sha256:38fb167979f91b2ada872600e112f31b9c74af731b0d03012842dc7bef88909c",
     "banner": null
+  },
+  "sound": {
+    "favicon.svg": "sha256:0e8681535ef2fcd7db814fd621a1507b70095f660202ed1e6c3f9ee0b325ee31",
+    "favicon-dark.svg": "sha256:fcc02cdc2d1be7b7672197f6e6c0e6159de4e2ce82a9ce3e16cea20d046da637",
+    "favicon-32.png": "sha256:5fdc5bafb57b8c6addca014cc6d98669a3bfaaf5c6e161d82c6cba2e13d23570",
+    "apple-touch-icon.png": "sha256:9fdced7121d952694dc9953b3036cfb8398f07c713ed614e300fd40b5a2bc2e6",
+    "banner": {
+      "hash": "sha256:8217052ba4fd4dd0677816351af48a446fd14a00649331dfe3eed1dc8f7b2004",
+      "pitch": "Four discs on a wall, one playing. A player, not a panel."
+    }
   },
   "studio": {
     "favicon.svg": "sha256:c7d9e9780c1a6b0d157232b22a295458968a38eacc7b0c8d3961f6c5c488e8dd",
