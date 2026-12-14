@@ -443,7 +443,17 @@ lyrics over artwork; drop when the artwork column becomes opaque |
 ```
 
 The test is scope: an override covers a named surface and a named rule; it never becomes "this app
-does it differently". The instrument parts of an overridden app still follow the canon — News may
+does it differently".
+
+**A drawn object is one named surface.** When a surface must read as a piece of hardware — a remote, a
+console face, a deck — rounding, layered shadows, gradients and a material texture are the object's
+material rather than a control's styling. Mark its root with `data-device-object`; the conformance gate
+then exempts that subtree from R1 (radii) and R10 (control heights) and from the meta-label probe, and
+`app-conformance` skips its engraved captions. Three conditions keep it legal: the surface is declared
+in `MESSER.md` with the route it applies to; it is scoped to that route, while every card, row, panel,
+button and settings page in the same app stays square, hairline and shadow-free; and every control
+inside it carries an `aria-label`, because its visible caption is small. Type inside the object still
+respects the 10px floor. The instrument parts of an overridden app still follow the canon — News may
 print a serif paper, but its board and desk stay Golos + JetBrains.
 
 **Two standing precedents.** They are the standard, not a loophole:
@@ -468,8 +478,12 @@ A badge is a word in a box, not a stamp.
 - **Case.** Sentence case with the first letter capitalised — `Healthy`, `Queued`, `All`, `12 open`.
   Never uppercase (the meta label, §5, is the only all-caps style in the system) and never a raw
   lowercase enum value. A badge is not a label and does not inherit a label's uppercase.
-- **One geometry.** 20 px tall, `padding-inline: 8px`, `6px` between icon and word, 12 px/500 in
-  Golos, square, 1 px `--border-strong`. The box follows the label; it never shrinks to fit.
+- **One geometry.** 20 px tall, `padding-inline: 8px`, `6px` between icon and word, **12 px Golos
+  600, line-height 1.4**, square, 1 px `--border-strong`. The box follows the label; it never shrinks
+  to fit. The weight and leading are the badge's own, set by the `status-badge` block rather than
+  inherited from whatever the atom's default happens to be — that is what made one family's status
+  chips read as four (2026-12-14: Jakob, "the badges should have golos text in it semibold with
+  slightly more leading").
 - **Room to breathe.** At least 8 px of clear space on every side: 8 px between two badges, 8 px
   between a badge and a heading, a value or a table cell's edge. A badge touching text reads as part
   of that text. Badge rows use `gap: 8px`; a badge inside a padded cell keeps that padding.
