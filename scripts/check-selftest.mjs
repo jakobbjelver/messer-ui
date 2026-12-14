@@ -96,6 +96,39 @@ if (!r16ok) {
 }
 fs.rmSync(tmpApp, { recursive: true, force: true });
 
+// R17 is static too: an app that installs a block and keeps its own copy of it. The fixture carries
+// the real `hybrid-tooltip` block plus a second file exporting `InfoTip`, which is exactly the shape
+// the estate grew (five Loaders, three InfoTips) and the one no existing gate could see.
+const tmpR17 = fs.mkdtempSync(path.join(os.tmpdir(), "messer-r17-"));
+fs.mkdirSync(path.join(tmpR17, "src/components/ui"), { recursive: true });
+fs.copyFileSync(path.join(ROOT, "registry/hybrid-tooltip/hybrid-tooltip.tsx"), path.join(tmpR17, "src/components/ui/hybrid-tooltip.tsx"));
+fs.writeFileSync(
+  path.join(tmpR17, "src/components/ui/info-tip.tsx"),
+  'export function InfoTip({ children }: { children: React.ReactNode }) {\n  return <span title={String(children)} />;\n}\n',
+);
+fs.writeFileSync(
+  path.join(tmpR17, "src/components/page-thing.tsx"),
+  'export function Thing() {\n  return <button className="flex h-8 items-center border border-border px-3">Go</button>;\n}\n',
+);
+const r17 = spawnSync(process.execPath, [path.join(ROOT, "scripts/check.mjs"), "--app", tmpR17, "--static", "--json"], { encoding: "utf8" });
+let r17res = { fails: [], warns: [] };
+try {
+  r17res = JSON.parse(r17.stdout);
+} catch {}
+const r17fail = (r17res.fails ?? []).some((f) => /second copy of registry block/.test(f));
+const r18warn = (r17res.warns ?? []).some((w) => /hand-built <button>/.test(w));
+console.log(`  ${r17fail ? "✓" : "✗"} ${'R17'.padEnd(12)} a second copy of an installed block`);
+if (!r17fail) {
+  console.error("       expected an R17 failure, got:", (r17res.fails ?? []).join(" | ") || r17.stdout.slice(0, 200));
+  process.exitCode = 1;
+}
+console.log(`  ${r18warn ? "✓" : "✗"} ${'R18'.padEnd(12)} a hand-built control in page code (warn)`);
+if (!r18warn) {
+  console.error("       expected an R18 warning, got:", (r17res.warns ?? []).join(" | ") || r17.stdout.slice(0, 200));
+  process.exitCode = 1;
+}
+fs.rmSync(tmpR17, { recursive: true, force: true });
+
 // §16's phone width is a URL-driven assertion (a fixture sink only overflows at 390), so it is proven
 // against its own fixture: app-conformance must fail the page and name the widest offending element.
 // A gate that cannot be shown failing is not a gate.
@@ -120,4 +153,4 @@ if (!phoneOk) {
   console.log(`       ${phoneLine.trim()}`);
 }
 
-console.log(`\nselftest  ${seen.length + (r16ok ? 1 : 0) + (phoneOk ? 1 : 0)}/${EXPECT.length + 2} checks fired as expected ✓`);
+console.log(`\nselftest  ${seen.length + (r16ok ? 1 : 0) + (r17fail ? 1 : 0) + (r18warn ? 1 : 0) + (phoneOk ? 1 : 0)}/${EXPECT.length + 4} checks fired as expected ✓`);

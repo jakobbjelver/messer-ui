@@ -378,6 +378,35 @@ if (app) {
     }
   }
 
+  // R17 — a component the canon already ships, reimplemented in the app. The second copy is the
+  // defect, not the shape: a build agent that cannot find a block hand-rolls one, and the estate ends
+  // up with five loaders. `blocks.mjs` proves an installed copy has not drifted and `dupes.mjs` proves
+  // two repos are not byte-identical; neither sees a fresh local copy. `canon-audit.mjs` prints the
+  // same census for every app in the estate.
+  const { loadCanon, censusApp } = await import("./lib/ui-census.mjs");
+  const census = censusApp(app, loadCanon(ROOT));
+  for (const s of census.shadows) {
+    if (s.pending) {
+      warns.push(`${s.file}: <${s.name}> replaces registry block '${s.item}' — declared contribution pending: ${s.pending.proposal ?? "no proposal named"} (R17)`);
+      continue;
+    }
+    fails.push(`${s.file}: <${s.name}> is a second copy of registry block '${s.item}' (R17) — delete it and import the block, or declare the gap in .messer-ui.json pendingContributions`);
+  }
+  for (const s of census.standins) {
+    warns.push(`${s.file}: <${s.name}> stands in for registry block '${s.item}' (R17) — install the block, or contribute the shape`);
+  }
+  for (const s of census.shapes) {
+    warns.push(`${s.file}: ${s.label} page built by hand (R17) — the canon ships '${s.block}'; install it or declare the deviation`);
+  }
+  for (const l of census.locals) {
+    if (!l.declared) warns.push(`${l.file}: local component '${l.name}' (R17) — contribute it to registry/<name>, or declare it in .messer-ui.json`);
+  }
+  if (census.counts.nativeStyled) {
+    const worst = [...census.native].sort((a, b) => b.styled - a.styled).slice(0, 3)
+      .map((n) => `${n.file} (${n.styled})`).join(", ");
+    warns.push(`R18 ${census.counts.nativeStyled} hand-built <button>/<input> in page code across ${census.counts.nativeFiles} files — use Button/Input (${worst})`);
+  }
+
   // canon version: the installed theme.css is a copy of ours; a stale copy is how a rule change
   // goes unnoticed for months.
   const themeFile = sourceFiles.find((f) => /\/styles\/messer\/theme\.css$/.test(f));

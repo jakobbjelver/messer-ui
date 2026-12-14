@@ -101,3 +101,56 @@ From a project that shipped a settings system, an installable surface and a publ
 - [ ] `canon/rules.md` names the block or the standard section it pairs with.
 - [ ] Version bumped, `npm run build` run, `npm run check` green.
 - [ ] `install.mjs` run in every app; `blocks.mjs` reports no divergence.
+
+## The 2026-12-14 round — what mining the sessions found
+
+The remarks corpus (`~/Scripts/remarks/remarks.py`) found three gaps that the canon could not see,
+because they were not rule violations: the block existed and the app had rebuilt it. Each is written
+in the required shape and sits at the cheapest level that can see it.
+
+### P1 — `hybrid-tooltip`: a press-only `InfoTip`
+
+- **Surface.** `messer-frame` `web/app/src/components/info-tip.tsx` and `messer-host`
+  `web/app/src/components/info-tip.tsx`; both apps also install `hybrid-tooltip`.
+- **Measured cost.** 2 apps × 1 component, each a full copy of the tip (trigger, dismiss, a11y).
+  Frame's reason is canon §15 verbatim: inside a key panel the hover-driven tip opens while the
+  pointer travels to a key. Host's reason is the prop API: its rows need `label`, `body` and `align`,
+  the block only takes `children`.
+- **Why the canon.** Every overlay with keys (a remote, a console face, a deck) needs the press-only
+  tip; the canon already says so and the block cannot express it. A second app is the threshold, and
+  there are two.
+- **Shape.** `InfoTip` gains `mode?: "hover" | "press"` (default `hover`), and accepts
+  `{label, body, align}` as well as `children`. `press` renders a controlled `Tooltip` whose trigger
+  toggles on press only, dismissing on outside press and Escape; the trigger stays a 28 px control
+  (R10). Frame keeps its §17 remote untouched and deletes the local file.
+- **Rule id.** §15 (tips); R10 for the trigger height. Static part: R17 already fails the undeclared
+  copy.
+
+### P2 — `page-not-found`: eleven hand-built copies
+
+- **Surface.** `swipe`, `portal`, `ai-router`, `transcode`, `paste`, `warden`, `crate`, `llm`, `host`,
+  `actions`, `frame` — each `pages/not-found.tsx` (the census lists the files).
+- **Measured cost.** 11 implementations of one page; the scorecard prints them as *page shapes*. Two
+  of them show a different back affordance than the block's.
+- **Why the canon.** A 404 is the page every app has and no user should recognise as a different
+  product. This is the "common elements look different every time" defect in its purest form.
+- **Shape.** No new code: install `page-not-found`, keep the route file to a two-line re-export, and
+  let the app's `NotFound` data (the route it suggests) come through props.
+- **Rule id.** R17 page shape (warn today; fail when the count reaches zero).
+
+### P3 — `settings-page`: a page-level `section` slot
+
+- **Surface.** `frame`, `host`, `paste`, `warden` settings pages, all hand-built rows.
+- **Measured cost.** 4 apps; frame's page is 4 raw controls plus a private `set-input`/`switch-canon`/
+  `env-chip` vocabulary, and at 390 the read-only values render as disabled-looking inputs.
+- **Why the canon.** `settings-page` owns one page-level Save and a row model; frame's page embeds two
+  profile editors below the rows, which the block has no slot for, so the agent rebuilt the rows
+  instead of the slot. The second app hit it too (host's boot-only groups).
+- **Shape.** `settings-page` accepts `children` after its groups (a "below the page" slot that the
+  sticky Save bar ignores), and `settings-row` accepts a `readOnly` kind that renders a text value
+  instead of an input.
+- **Rule id.** §22; R17 page shape.
+
+A proposal is not applied by the app that found it. Each becomes a Warden row (`ui:messer-ui:<slug>`)
+and lands here with the app's `pendingContributions` entry pointing at it, so the debt is visible
+until the block ships and the local file is deleted.
