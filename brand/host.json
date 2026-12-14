@@ -1,0 +1,12 @@
+{
+  "project": "host",
+  "title": "Host",
+  "pitch": "Every running service, one schedule, one place to act.",
+  "mark": {
+    "glyph": "HardDrives"
+  },
+  "accent": {
+    "light": "oklch(0.30 0.008 260)",
+    "dark": "oklch(0.92 0.004 260)"
+  }
+}

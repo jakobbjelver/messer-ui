@@ -1,0 +1,12 @@
+{
+  "project": "frame",
+  "title": "Frame",
+  "pitch": "The wall as a painting, and a remote in your pocket.",
+  "mark": {
+    "glyph": "FrameCorners"
+  },
+  "accent": {
+    "light": "oklch(0.32 0.012 60)",
+    "dark": "oklch(0.90 0.010 70)"
+  }
+}

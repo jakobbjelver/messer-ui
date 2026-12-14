@@ -1,0 +1,10 @@
+{
+  "project": "actions",
+  "title": "Actions",
+  "pitch": "Every workflow in the estate, one page, with its output.",
+  "mark": { "glyph": "TerminalWindow" },
+  "accent": {
+    "light": "oklch(0.30 0.008 260)",
+    "dark": "oklch(0.92 0.004 260)"
+  }
+}
