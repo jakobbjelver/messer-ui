@@ -87,6 +87,19 @@ export function Panel({
 }: PanelProps) {
   const wide = useWide();
   const resolved = side === "auto" ? (wide ? "right" : "bottom") : side;
+
+  // A modal panel freezes the page behind it; the scrim covers the app bar too.
+  useEffect(() => {
+    if (!open || !modal) return;
+    const prevBody = document.body.style.overflow;
+    const prevHtml = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevBody;
+      document.documentElement.style.overflow = prevHtml;
+    };
+  }, [open, modal]);
   const draggable = drag && resolved === "bottom";
 
   // Drag-to-dismiss commits on distance OR velocity. The gesture starts on the handle only, so it can
