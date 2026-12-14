@@ -150,6 +150,12 @@ in the required shape and sits at the cheapest level that can see it.
   sticky Save bar ignores), and `settings-row` accepts a `readOnly` kind that renders a text value
   instead of an input.
 - **Rule id.** §22; R17 page shape.
+- **Resolved in 2.10.1.** `settings-page` was rebuilt from this page (eyebrow, mono count line,
+  `settings-group`, the fixed `Default`/`Reset` marker slot, a bar only while dirty, container-queried
+  layout, `readOnly` rows, and a `hint` for a locked row). Messer Paste was rebuilt on the block and
+  proved on the running app: 30 rows / 6 groups / 4 env chips, and one edit raises the bar with one
+  UNSAVED chip and one RESET in the slot. Frame, host and warden remain on their hand-built pages —
+  the Warden row lists them.
 
 A proposal is not applied by the app that found it. Each becomes a Warden row (`ui:messer-ui:<slug>`)
 and lands here with the app's `pendingContributions` entry pointing at it, so the debt is visible

@@ -1,6 +1,6 @@
 {
   "name": "messer-ui",
-  "version": "2.10.0",
+  "version": "2.10.1",
   "private": true,
   "type": "module",
   "description": "Messer UI \u2014 the shared design system for Messer and Jakob Bjelv\u00e9r projects.",

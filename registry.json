@@ -589,12 +589,17 @@
       "type": "registry:block",
       "name": "settings-page",
       "title": "Messer UI — settings page",
-      "description": "One page-level Save with a count; rows carry provenance (default / custom / env) and their own error.",
+      "description": "Paste's settings page as the block: eyebrow, mono count line, groups, rows with provenance (default / custom / env) and a fixed marker slot, and a bar that appears only while something is unsaved. Container-queried, so it fits a 440px panel without an override.",
       "files": [
         {
           "path": "registry/settings-page/settings-page.tsx",
           "type": "registry:ui",
           "target": "components/ui/settings-page.tsx"
+        },
+        {
+          "path": "registry/settings-page/settings-group.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/settings-group.tsx"
         },
         {
           "path": "registry/settings-page/settings-row.tsx",
