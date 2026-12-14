@@ -1,9 +1,12 @@
 {
-  "$description": "Interaction contract. Prose is canon/rules.md §11; scripts/check.mjs measures these deltas against a rendered sink. Values are the family defaults, not per-app settings.",
+  "$description": "Interaction contract. Prose is canon/rules.md \u00a711; scripts/check.mjs measures these deltas against a rendered sink. Values are the family defaults, not per-app settings.",
   "hover": {
     "surfaceStep": 1,
     "durationMaxMs": 200,
-    "forbid": ["box-shadow", "transform"]
+    "forbid": [
+      "box-shadow",
+      "transform"
+    ]
   },
   "focusVisible": {
     "outlineWidth": 2,
@@ -22,10 +25,11 @@
     "loaderFor": "content",
     "spinnerFor": "action",
     "skeleton": false,
-    "note": "§11: one loader mark in the region the content will fill, its height reserved; a spinner only inside the control that was pressed. A skeleton is not a loading state in this family."
+    "note": "\u00a711: one loader mark in the region the content will fill, its height reserved; a spinner only inside the control that was pressed. A skeleton is not a loading state in this family."
   },
   "motion": {
     "durationMaxMs": 240,
-    "note": "§11 / §6.5: a general transition may take up to --dur-slow (240ms). The hover budget above is the 120ms surface step plus tolerance — it is not a global ceiling."
+    "note": "\u00a711 / \u00a76.5: a general transition may take up to --dur-slow (240ms). An overlay's own entrance/exit may take up to 280ms (the measured reference is Messer Sound's 280 open / 180 close); anything longer is the 500ms shadcn default, which reads as a slow sheet. The hover budget above is the 120ms surface step plus tolerance \u2014 it is not a global ceiling.",
+    "overlayDurationMaxMs": 280
   }
 }

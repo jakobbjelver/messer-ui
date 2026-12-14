@@ -35,7 +35,9 @@ export function LoginForm({ onSubmit, submitLabel = "Sign in", defaultEmail = ""
     setError(null);
     try {
       const result = await onSubmit({ email, password });
-      if (result?.error) setError(result.error);
+      // `result` may be void: optional-chaining a void union is a type error, and the narrowing is
+      // also what the reader gets — a form that only shows `{ error }` when there is one.
+      if (result && result.error) setError(result.error);
     } catch {
       setError("Something went wrong. Try again.");
     } finally {

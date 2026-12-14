@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "type": "registry:block",
+  "name": "panel",
+  "title": "Messer UI — panel",
+  "description": "The one detail panel. Scrim in its own portal, `side=\"auto\"` (right from 900px, bottom below), 280ms in / 180ms out on --ease with --shadow-pop, a drag handle whose gesture commits on distance or velocity, a sticky footer with the safe area, one 28px close control, and the panel does not steal focus into a tooltip. Extracted from the Messer Sound sheet the estate named as the reference; it replaces Messer Frame's 500ms stock shadcn sheet with a hand-written header.",
+  "files": [
+    {
+      "path": "registry/panel/panel.tsx",
+      "type": "registry:ui",
+      "target": "components/ui/panel.tsx"
+    }
+  ],
+  "dependencies": [
+    "@phosphor-icons/react"
+  ]
+}

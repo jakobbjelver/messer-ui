@@ -57,6 +57,8 @@ export function measure(page) {
     const controls = [...document.querySelectorAll("button, [role=button], select, input, [role=tablist]")]
       .filter((el) => {
         if (el.closest("[data-overlay]")) return false;
+        // A declared drawn object (§17): its keys are hardware, not density controls.
+        if (el.closest("[data-device-object]")) return false;
         // A chart mark is a data point, not a density control: canon's charts are
         // `<button>` per column for keyboard selection, and their height is the plot's.
         if (el.closest("[data-chart]")) return false;

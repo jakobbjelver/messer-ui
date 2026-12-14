@@ -1,0 +1,346 @@
+{
+  "$description": "Every shadcn registry:ui component has a verdict here. Messer UI may not lack something shadcn ships without a written reason. scripts/shadcn-sync.mjs fails when upstream adds a component with no verdict, or when a verdict names a component upstream no longer has.",
+  "fetched": "2026-12-14",
+  "source": "https://ui.shadcn.com/r/index.json",
+  "upstream": [
+    "accordion",
+    "alert",
+    "alert-dialog",
+    "aspect-ratio",
+    "attachment",
+    "avatar",
+    "badge",
+    "breadcrumb",
+    "bubble",
+    "button",
+    "button-group",
+    "calendar",
+    "card",
+    "carousel",
+    "chart",
+    "checkbox",
+    "code-block",
+    "collapsible",
+    "combobox",
+    "command",
+    "context-menu",
+    "dialog",
+    "direction",
+    "drawer",
+    "dropdown-menu",
+    "empty",
+    "field",
+    "form",
+    "hover-card",
+    "input",
+    "input-group",
+    "input-otp",
+    "item",
+    "kbd",
+    "label",
+    "marker",
+    "menubar",
+    "message",
+    "message-scroller",
+    "native-select",
+    "navigation-menu",
+    "pagination",
+    "popover",
+    "progress",
+    "questionnaire",
+    "radio-group",
+    "resizable",
+    "scroll-area",
+    "select",
+    "separator",
+    "sheet",
+    "sidebar",
+    "skeleton",
+    "slider",
+    "sonner",
+    "spinner",
+    "switch",
+    "table",
+    "tabs",
+    "textarea",
+    "toast",
+    "toggle",
+    "toggle-group",
+    "tooltip",
+    "trace"
+  ],
+  "components": {
+    "accordion": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "alert": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "alert-dialog": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "aspect-ratio": {
+      "verdict": "adopt",
+      "reason": "a surface needs it now (see the plan's Phase 4/5)"
+    },
+    "attachment": {
+      "verdict": "deferred",
+      "reason": "shadcn v4 chat primitives; no Messer surface yet",
+      "review": "2027-03-01"
+    },
+    "avatar": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "badge": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "breadcrumb": {
+      "verdict": "adopt",
+      "reason": "a surface needs it now (see the plan's Phase 4/5)"
+    },
+    "bubble": {
+      "verdict": "deferred",
+      "reason": "shadcn v4 chat primitives; no Messer surface yet",
+      "review": "2027-03-01"
+    },
+    "button": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "button-group": {
+      "verdict": "adopt",
+      "reason": "a surface needs it now (see the plan's Phase 4/5)"
+    },
+    "calendar": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "card": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "carousel": {
+      "verdict": "adopt",
+      "reason": "a surface needs it now (see the plan's Phase 4/5)"
+    },
+    "chart": {
+      "verdict": "replaced",
+      "by": "canon charts (\u00a7charts)",
+      "reason": "marks are DOM boxes on --chart-*; a charting library would break the type floor and the accent ramp"
+    },
+    "checkbox": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "code-block": {
+      "verdict": "deferred",
+      "reason": "shadcn v4 chat primitives; no Messer surface yet",
+      "review": "2027-03-01"
+    },
+    "collapsible": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "combobox": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "command": {
+      "verdict": "adopt",
+      "reason": "a surface needs it now (see the plan's Phase 4/5)"
+    },
+    "context-menu": {
+      "verdict": "review",
+      "reason": "no surface needs it yet; decide when one does"
+    },
+    "dialog": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "direction": {
+      "verdict": "adopt",
+      "reason": "a surface needs it now (see the plan's Phase 4/5)"
+    },
+    "drawer": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "dropdown-menu": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "empty": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "field": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "form": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "hover-card": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "input": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "input-group": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "input-otp": {
+      "verdict": "adopt",
+      "reason": "a surface needs it now (see the plan's Phase 4/5)"
+    },
+    "item": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "kbd": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "label": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "marker": {
+      "verdict": "deferred",
+      "reason": "shadcn v4 chat primitives; no Messer surface yet",
+      "review": "2027-03-01"
+    },
+    "menubar": {
+      "verdict": "review",
+      "reason": "no surface needs it yet; decide when one does"
+    },
+    "message": {
+      "verdict": "deferred",
+      "reason": "shadcn v4 chat primitives; no Messer surface yet",
+      "review": "2027-03-01"
+    },
+    "message-scroller": {
+      "verdict": "deferred",
+      "reason": "shadcn v4 chat primitives; no Messer surface yet",
+      "review": "2027-03-01"
+    },
+    "native-select": {
+      "verdict": "replaced",
+      "by": "select atom",
+      "reason": "R15 bans a native <select>: the OS menu ignores the theme"
+    },
+    "navigation-menu": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "pagination": {
+      "verdict": "adopt",
+      "reason": "a surface needs it now (see the plan's Phase 4/5)"
+    },
+    "popover": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "progress": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "questionnaire": {
+      "verdict": "deferred",
+      "reason": "shadcn v4 chat primitives; no Messer surface yet",
+      "review": "2027-03-01"
+    },
+    "radio-group": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "resizable": {
+      "verdict": "adopt",
+      "reason": "a surface needs it now (see the plan's Phase 4/5)"
+    },
+    "scroll-area": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "select": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "separator": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "sheet": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "sidebar": {
+      "verdict": "replaced",
+      "by": "app-shell",
+      "reason": "AppShell owns the one navigation; a second sidebar is the drift \u00a716 exists to stop"
+    },
+    "skeleton": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "slider": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "sonner": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "spinner": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "switch": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "table": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "tabs": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "textarea": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "toast": {
+      "verdict": "replaced",
+      "by": "sonner + the toast recipe",
+      "reason": "the toast is styled as a canon card via toastOptions.unstyled"
+    },
+    "toggle": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "toggle-group": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "tooltip": {
+      "verdict": "adopted",
+      "note": "in scripts/atoms.json"
+    },
+    "trace": {
+      "verdict": "deferred",
+      "reason": "shadcn v4 chat primitives; no Messer surface yet",
+      "review": "2027-03-01"
+    }
+  }
+}

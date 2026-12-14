@@ -107,6 +107,14 @@ fs.writeFileSync(
   'export function InfoTip({ children }: { children: React.ReactNode }) {\n  return <span title={String(children)} />;\n}\n',
 );
 fs.writeFileSync(
+  path.join(tmpR17, "src/components/ui/sheet.tsx"),
+  'export function SheetContent() {\n  return <div className="fixed duration-500 data-[state=open]:duration-500" />;\n}\n',
+);
+fs.writeFileSync(
+  path.join(tmpR17, "src/components/thing-sheet.tsx"),
+  'import { SheetContent } from "@/components/ui/sheet";\nexport function ThingSheet() {\n  return <SheetContent />;\n}\n',
+);
+fs.writeFileSync(
   path.join(tmpR17, "src/components/page-thing.tsx"),
   'export function Thing() {\n  return <button className="flex h-8 items-center border border-border px-3">Go</button>;\n}\n',
 );
@@ -117,6 +125,8 @@ try {
 } catch {}
 const r17fail = (r17res.fails ?? []).some((f) => /second copy of registry block/.test(f));
 const r18warn = (r17res.warns ?? []).some((w) => /hand-built <button>/.test(w));
+const r23warn = (r17res.warns ?? []).some((w) => /atom is composed by hand/.test(w));
+const r24fail = (r17res.fails ?? []).some((f) => /R24 overlay duration/.test(f));
 console.log(`  ${r17fail ? "✓" : "✗"} ${'R17'.padEnd(12)} a second copy of an installed block`);
 if (!r17fail) {
   console.error("       expected an R17 failure, got:", (r17res.fails ?? []).join(" | ") || r17.stdout.slice(0, 200));
@@ -125,6 +135,16 @@ if (!r17fail) {
 console.log(`  ${r18warn ? "✓" : "✗"} ${'R18'.padEnd(12)} a hand-built control in page code (warn)`);
 if (!r18warn) {
   console.error("       expected an R18 warning, got:", (r17res.warns ?? []).join(" | ") || r17.stdout.slice(0, 200));
+  process.exitCode = 1;
+}
+console.log(`  ${r23warn ? "✓" : "✗"} ${'R23'.padEnd(12)} an overlay atom composed by hand (warn)`);
+if (!r23warn) {
+  console.error("       expected an R23 warning, got:", (r17res.warns ?? []).join(" | ") || r17.stdout.slice(0, 200));
+  process.exitCode = 1;
+}
+console.log(`  ${r24fail ? "✓" : "✗"} ${'R24'.padEnd(12)} an overlay slower than the canon (500ms sheet)`);
+if (!r24fail) {
+  console.error("       expected an R24 failure, got:", (r17res.fails ?? []).join(" | ") || r17.stdout.slice(0, 200));
   process.exitCode = 1;
 }
 fs.rmSync(tmpR17, { recursive: true, force: true });
@@ -153,4 +173,4 @@ if (!phoneOk) {
   console.log(`       ${phoneLine.trim()}`);
 }
 
-console.log(`\nselftest  ${seen.length + (r16ok ? 1 : 0) + (r17fail ? 1 : 0) + (r18warn ? 1 : 0) + (phoneOk ? 1 : 0)}/${EXPECT.length + 4} checks fired as expected ✓`);
+console.log(`\nselftest  ${seen.length + (r16ok ? 1 : 0) + (r17fail ? 1 : 0) + (r18warn ? 1 : 0) + (r23warn ? 1 : 0) + (r24fail ? 1 : 0) + (phoneOk ? 1 : 0)}/${EXPECT.length + 6} checks fired as expected ✓`);

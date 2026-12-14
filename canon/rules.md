@@ -647,3 +647,40 @@ The tab is part of the product: it is what a backgrounded app, a bookmark and a 
   product name — the no-JS fallback the first route change replaces.
 - **The description is one sentence**, ≤155 characters, saying what the surface is for; `og:title` and
   `og:description` mirror the title and description on public pages, and only there.
+
+## 25. Patterns — the shape, not only the parts
+
+An atom is a control and a block is a composed control. A **pattern** is an arrangement of blocks for
+a screen shape that recurs: a detail panel, a settings page, a stats strip, the header actions
+cluster. Patterns are the tier this canon was missing, and its absence is measurable — every app had
+a stats row and no two were the same, two apps opened a sheet with two different animations, and the
+gear in the top bar had three different selected treatments.
+
+- **A shape in two apps is a pattern.** The promotion threshold is two, the same as a block. The
+  arrangement is contributed to `registry/` (it is still a registry item, still byte-identical in
+  every app) and the two apps install it. It is never copied.
+- **A pattern owns its container.** The panel decides its side from the viewport; a settings page
+  must fit inside a 440 px panel without the app writing `!important` over it. Where a block's
+  internal grid depends on the space it is given, that grid uses a container query, never `sm:`.
+- **A pattern owns its contract.** The panel owns the scrim, the motion, the drag, the footer, the
+  close control and the focus rule; a settings page owns the eyebrow, the count line, the groups, the
+  provenance and the bar that appears only while dirty. An app composes the pattern and fills slots;
+  when it needs a variant it extends the pattern, and the extension is the block's next version.
+- **`check.mjs` names the composition.** R23 warns when an app composes an overlay atom by hand
+  instead of the pattern; R17 already names a hand-built settings/login/not-found page. A declared
+  deviation lives in `.messer-ui.json` like any other.
+
+### The budgets
+
+Three things prose cannot enforce, measured on every route by `app-conformance`:
+
+| Budget | Where | Ceiling |
+|---|---|---|
+| Mono share | `canon/budgets.json` | 1.5 % of visible characters on a display surface, 5 % on a dashboard |
+| Long copy | `canon/budgets.json` | a block of text over 160 characters, 12 per dashboard route |
+| Layout shift | `canon/budgets.json` | CLS 0.1 — the layout the reader gets is the layout that was reserved |
+| Overlay motion | `canon/states.json` | 280 ms in, 180 ms out; a general transition 240 ms |
+
+A route's baseline (`uiBaseline` in `.messer-ui.json`) is the ratchet: a route may not get worse than
+the day the baseline was taken. The budgets are warnings until `canon-coverage.mjs` reads zero, then
+they are failures — the same promotion path §16's phone width took.

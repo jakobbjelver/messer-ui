@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "type": "registry:block",
+  "name": "header-actions",
+  "title": "Messer UI — header actions",
+  "description": "The shell's actions cluster: the settings gear with the canon's one selected treatment (accent tint + 2px leading rule + aria-current), the theme toggle, then page actions. Replaces the three different gear treatments the apps invented (filled, nav underline, inert).",
+  "files": [
+    {
+      "path": "registry/header-actions/header-actions.tsx",
+      "type": "registry:ui",
+      "target": "components/ui/header-actions.tsx"
+    }
+  ],
+  "dependencies": []
+}

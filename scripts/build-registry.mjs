@@ -557,6 +557,30 @@ const recipeItems = [
     ],
     dependencies: [],
   },
+  {
+    name: "panel",
+    title: "Messer UI — panel",
+    description:
+      "The one detail panel. Scrim in its own portal, `side=\"auto\"` (right from 900px, bottom below), 280ms in / 180ms out on --ease with --shadow-pop, a drag handle whose gesture commits on distance or velocity, a sticky footer with the safe area, one 28px close control, and the panel does not steal focus into a tooltip. Extracted from the Messer Sound sheet the estate named as the reference; it replaces Messer Frame's 500ms stock shadcn sheet with a hand-written header.",
+    files: [{ path: "registry/panel/panel.tsx", type: "registry:ui", target: "components/ui/panel.tsx" }],
+    dependencies: ["@phosphor-icons/react"],
+  },
+  {
+    name: "stat-strip",
+    title: "Messer UI — stat strip",
+    description:
+      "A row of stats as one hairline grid: 1px gaps on --border, each cell a Stat, labels on the meta spec. The arrangement every app built by hand (and once at 9.5px, below the §19 floor).",
+    files: [{ path: "registry/stat-strip/stat-strip.tsx", type: "registry:ui", target: "components/ui/stat-strip.tsx" }],
+    dependencies: [],
+  },
+  {
+    name: "header-actions",
+    title: "Messer UI — header actions",
+    description:
+      "The shell's actions cluster: the settings gear with the canon's one selected treatment (accent tint + 2px leading rule + aria-current), the theme toggle, then page actions. Replaces the three different gear treatments the apps invented (filled, nav underline, inert).",
+    files: [{ path: "registry/header-actions/header-actions.tsx", type: "registry:ui", target: "components/ui/header-actions.tsx" }],
+    dependencies: [],
+  },
 ].map((b) => ({ ...base, type: "registry:block", ...b }));
 
 const agentItem = {

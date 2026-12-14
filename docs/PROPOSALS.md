@@ -154,3 +154,37 @@ in the required shape and sits at the cheapest level that can see it.
 A proposal is not applied by the app that found it. Each becomes a Warden row (`ui:messer-ui:<slug>`)
 and lands here with the app's `pendingContributions` entry pointing at it, so the debt is visible
 until the block ships and the local file is deleted.
+
+## The 2.10.0 round — the pattern tier
+
+Three findings from one estate sweep, all of the same kind: the rule existed, the *arrangement* did
+not, and nothing measured it.
+
+- **A sheet is a pattern, not an atom.** `panel` is extracted from the Messer Sound sheet (280 ms in,
+  180 ms out, scrim in its own portal, `side="auto"`, drag handle, sticky footer, one 28 px close).
+  Messer Frame's was the stock atom at 500 ms with a hand-written header — and `states.json` already
+  capped motion, but only an *open* overlay is measurable at runtime. That is now R24, static:
+  `duration-500` in a sheet/dialog fails at build time. The cap is `motion.overlayDurationMaxMs` (280)
+  because the reference implementation measured 280, not the 240 that governs general transitions.
+  **The canon had two answers and no way to say which applied.**
+- **A stats row is a pattern.** `stat` existed in 7 apps and the *strip* in none — Sound hand-built
+  `.statstrip` with 9.5 px labels, below the §19 floor. `stat-strip` is the arrangement.
+- **The gear is a pattern.** `AppShell.actions` is a raw node, so three apps drew three selected
+  states. `header-actions` is the one treatment (accent tint + 2 px rule + `aria-current`).
+
+The instruments that make the next one visible before Jakob is:
+
+| Gate | What it proves |
+|---|---|
+| `typecheck-blocks.mjs` | a block nobody installed still compiles. It found a real defect on its first run: `login-form` narrowed a `void | { error }` union with `?.`, which no app had type-checked. |
+| R23 (`check.mjs`) | an overlay atom composed by hand names the pattern it should have used. |
+| R24 (`check.mjs`) | a closed overlay's duration class, at build time. |
+| R25 (`app-conformance`) | mono share and long-copy counts per route, against `canon/budgets.json`, ratcheted by `uiBaseline`. |
+| R26 (`app-conformance`) | layout shift per route, and the element that moved. |
+| `canon-coverage.mjs` | the 37 arrangements the estate still builds by hand: 11 stat strips, 10 panels, 7 confirm dialogs, 5 header clusters, 4 settings pages. |
+| `shadcn-sync.mjs` | every upstream component has a verdict: 42 adopted, 9 queued, 4 replaced, 8 deferred, 2 to review, 0 unadvised. |
+
+One trap found and closed while measuring: `check.mjs --app <missing dir>` walked nothing and
+reported green. A gate that passes on a path that does not exist is worse than no gate; it now exits 1.
+
+Version: 2.10.0. `npm run check` green, `selftest 18/18`, `typecheck-blocks 34/0`, `shadcn-sync 0 unadvised`.

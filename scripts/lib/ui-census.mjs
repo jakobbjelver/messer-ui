@@ -115,6 +115,14 @@ const SHAPES = [
   { re: /(^|[\\/])not-found\.(tsx|jsx)$/, block: "page-not-found", label: "not-found" },
 ];
 
+/** An overlay atom composed outside its block: the composition is the shared shape, not the atom. */
+const SOLO = [
+  { atom: "sheet", tag: "<SheetContent", block: "panel" },
+  { atom: "drawer", tag: "<DrawerContent", block: "panel" },
+  { atom: "dialog", tag: "<DialogContent", block: "confirm-dialog" },
+  { atom: "alert-dialog", tag: "<AlertDialogContent", block: "confirm-dialog" },
+];
+
 /** Class names that say "this is not a styled control" — a bare or screen-reader-only element. */
 const UNSTYLED = /^(sr-only|hidden|contents|peer|group)?$/;
 
@@ -159,6 +167,7 @@ export function censusApp(appDir, canon = loadCanon()) {
   const shadows = [];
   const standins = [];
   const shapes = [];
+  const solo = [];
   const native = [];
 
   for (const f of files) {
@@ -204,6 +213,15 @@ export function censusApp(appDir, canon = loadCanon()) {
       }
     }
 
+    // An overlay atom composed by hand: the panel's header/footer/motion are the block's contract, and
+    // composing the atom is how two apps ended up with two sheets (R23).
+    if (!isUi && !isScreen) {
+      for (const rule of SOLO) {
+        const importsAtom = new RegExp(`["'][^"']*(?:ui/|/ui/)${rule.atom}["']`).test(src);
+        if (importsAtom && src.includes(rule.tag)) solo.push({ file: rel, block: rule.block, atom: rule.atom });
+      }
+    }
+
     // A page-level control the app built by hand: a raw intrinsic carrying styling. A bare `<button>`
     // used as an a11y wrapper is not counted, and neither is any file the app declared.
     if (!isUi && !declaredNative.has(rel)) {
@@ -243,6 +261,7 @@ export function censusApp(appDir, canon = loadCanon()) {
       standins: standins.length,
       forks: forks.length,
       shapes: shapes.length,
+      solo: solo.length,
       nativeStyled: native.reduce((n, r) => n + r.styled, 0),
       nativeFiles: native.length,
     },
@@ -251,6 +270,7 @@ export function censusApp(appDir, canon = loadCanon()) {
     standins,
     forks,
     shapes,
+    solo,
     native,
   };
 }

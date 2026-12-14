@@ -1,6 +1,6 @@
 {
   "name": "messer-ui",
-  "version": "2.9.1",
+  "version": "2.10.0",
   "private": true,
   "type": "module",
   "description": "Messer UI \u2014 the shared design system for Messer and Jakob Bjelv\u00e9r projects.",
@@ -25,18 +25,23 @@
     "page:selftest": "node scripts/page-check.mjs --selftest",
     "selftest": "node scripts/check-selftest.mjs",
     "validate": "npx shadcn@latest registry validate jakobbjelver/messer-ui",
-    "check": "npm run brand:check && npm run build && npm run sink && npm run conformance && npm run chrome:selftest && npm run selftest",
+    "check": "npm run brand:check && npm run build && npm run typecheck:blocks && npm run sink && npm run conformance && npm run chrome:selftest && npm run shadcn -- --offline && npm run selftest",
     "blocks": "node scripts/blocks.mjs",
     "canon": "node scripts/canon-audit.mjs",
     "sheet": "node scripts/contact-sheet.mjs --tile portal=../messer-portal/web/out --tile ai-router=../messer-ai-router/packages/dashboard/dist",
-    "shot": "node scripts/shot.mjs"
+    "shot": "node scripts/shot.mjs",
+    "typecheck:blocks": "node scripts/typecheck-blocks.mjs",
+    "shadcn": "node scripts/shadcn-sync.mjs",
+    "coverage": "node scripts/canon-coverage.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/golos-text": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@phosphor-icons/core": "^2.1.1",
     "@tailwindcss/cli": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "playwright": "1.64.0",
     "tailwindcss": "^4.3.5",
-    "playwright": "1.64.0"
+    "typescript": "^5.9.3"
   }
 }

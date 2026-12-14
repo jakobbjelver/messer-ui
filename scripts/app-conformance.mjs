@@ -26,7 +26,7 @@ function usage(message) {
   if (message) console.error(message);
   console.error(
     "usage: node scripts/app-conformance.mjs --url <url> [--url ...] [--storage-state <path>] " +
-      "[--theme light|dark|both] [--json <out>]",
+      "[--theme light|dark|both] [--app <dir>] [--json <out>]",
   );
   process.exit(1);
 }
@@ -35,6 +35,7 @@ const urls = [];
 let storageState = null;
 let themeArg = "both";
 let jsonOut = null;
+let appDir = null;
 
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i++) {
@@ -52,6 +53,7 @@ for (let i = 0; i < argv.length; i++) {
     case "--storage-state": storageState = value(); break;
     case "--theme": themeArg = value(); break;
     case "--json": jsonOut = value(); break;
+    case "--app": appDir = value(); break;
     case "--help": case "-h": usage(); break;
     default:
       if (argv[i].startsWith("-")) usage(`unknown option ${argv[i]}`);
@@ -65,6 +67,18 @@ if (storageState && !fs.existsSync(storageState)) usage(`storage state not found
 
 const themes = themeArg === "both" ? ["light", "dark"] : [themeArg];
 const contract = JSON.parse(fs.readFileSync(path.join(ROOT, "canon/states.json"), "utf8"));
+const BUDGETS = JSON.parse(fs.readFileSync(path.join(ROOT, "canon/budgets.json"), "utf8"));
+
+/** The app's own declaration: surface type + the baseline its routes may not exceed. */
+const DECL = (() => {
+  if (!appDir) return {};
+  const file = path.join(appDir, ".messer-ui.json");
+  if (!fs.existsSync(file)) return {};
+  try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return {}; }
+})();
+const SURFACE = DECL.surface === "display" ? "display" : "dashboard";
+const BUDGET = BUDGETS.surfaces?.[SURFACE] ?? BUDGETS.surfaces.dashboard;
+const BASELINE = DECL.uiBaseline ?? null;
 
 function loadPlaywright() {
   const roots = [
@@ -121,6 +135,10 @@ function probeApp(page) {
     const family = (v) =>
       String(v).split(",")[0].replace(/["']/g, "").trim().replace(/\s+Variable$/, "");
     const textOf = (el) => (el.textContent || "").trim().replace(/\s+/g, " ");
+    // A declared drawn object (canon §17): rounding, material shadows and engraved captions are the
+    // hardware's, not a control's. The app marks its root with `data-device-object` and records the
+    // surface and its exit in MESSER.md; everything outside the object is measured normally.
+    const deviceObject = (el) => !!el.closest("[data-device-object]");
     const visible = (el) => {
       const cs = getComputedStyle(el);
       const r = el.getBoundingClientRect();
@@ -149,7 +167,7 @@ function probeApp(page) {
     const radii = [];
     let radiusChecked = 0;
     for (const el of document.querySelectorAll("body *")) {
-      if (skip(el) || devChrome(el) || !visible(el)) continue;
+      if (skip(el) || devChrome(el) || !visible(el) || deviceObject(el)) continue;
       radiusChecked++;
       const cs = getComputedStyle(el);
       const r = el.getBoundingClientRect();
@@ -178,7 +196,7 @@ function probeApp(page) {
     // signature, so an app that forgot the class is still caught rather than skipped.
     const meta = [];
     for (const el of document.querySelectorAll("body *")) {
-      if (skip(el) || devChrome(el) || !visible(el)) continue;
+      if (skip(el) || devChrome(el) || !visible(el) || deviceObject(el)) continue;
       const t = textOf(el);
       if (!t) continue;
       const cs = getComputedStyle(el);
@@ -261,7 +279,7 @@ function probeApp(page) {
     // sits exactly at 10.5 and is the only style allowed to.
     const smallText = [];
     for (const el of document.querySelectorAll("body *")) {
-      if (skip(el) || devChrome(el) || !visible(el) || el.children.length) continue;
+      if (skip(el) || devChrome(el) || !visible(el) || el.children.length || deviceObject(el)) continue;
       const t = textOf(el);
       if (!t) continue;
       const size = px(getComputedStyle(el).fontSize);
@@ -538,6 +556,36 @@ async function probePhone(page) {
 
 /* ── assertions ───────────────────────────────────────────────────────────── */
 
+/** Visible copy: total characters, the mono share and the blocks that run long. */
+function probeCopy(page) {
+  return page.evaluate(() => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const p = node.parentElement;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        const cs = getComputedStyle(p);
+        if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return NodeFilter.FILTER_REJECT;
+        // The drawn object's engraved captions are hardware (§17), not body copy.
+        if (p.closest("[aria-hidden='true'],[data-device-object]")) return NodeFilter.FILTER_REJECT;
+        return (node.nodeValue || "").trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      },
+    });
+    let chars = 0;
+    let mono = 0;
+    const longText = [];
+    let node;
+    let guard = 0;
+    while ((node = walker.nextNode()) && guard++ < 6000) {
+      const text = node.nodeValue.trim().replace(/\s+/g, " ");
+      const cs = getComputedStyle(node.parentElement);
+      chars += text.length;
+      if (/JetBrains/i.test(cs.fontFamily)) mono += text.length;
+      if (text.length >= 160) longText.push(text.slice(0, 120));
+    }
+    return { chars, mono, monoShare: chars ? mono / chars : 0, longText };
+  });
+}
+
 function assertPage(run) {
   const { tag, got, states, hover, focus, phone } = run;
   const fails = [];
@@ -740,6 +788,30 @@ function assertPage(run) {
     }
   }
 
+  // R25 — copy budget. The numbers Jakob corrects by eye: how much text, and how much of it is mono.
+  // A route may not exceed its surface's ceiling, and a route with a baseline may not get worse.
+  if (run.copy) {
+    const maxMono = BASELINE?.monoShare ?? BUDGET.monoShareMax;
+    const maxLong = BASELINE?.longText ?? BUDGET.longTextMax;
+    const verdict = BUDGETS.enforcement === "fail" ? fails : warns;
+    if (run.copy.monoShare > maxMono) {
+      verdict.push(`${tag}: R25 mono is ${(run.copy.monoShare * 100).toFixed(1)}% of ${run.copy.chars} visible chars (budget ${(maxMono * 100).toFixed(1)}%)`);
+    }
+    if (run.copy.longText.length > maxLong) {
+      verdict.push(`${tag}: R25 ${run.copy.longText.length} text blocks over ${BUDGET.longTextChars} chars (budget ${maxLong}) — “${run.copy.longText[0]}…”`);
+    }
+  }
+
+  // R26 — layout shift. The reader must not be moved after paint: the reservation rule (§11/§17),
+  // measured. Warn in 2.10, fail when the estate is clean.
+  if (run.cls != null) {
+    const max = BUDGETS.clsMax ?? 0.1;
+    const verdict = BUDGETS.enforcement === "fail" ? fails : warns;
+    if (run.cls > max) {
+      verdict.push(`${tag}: R26 layout shift ${run.cls.toFixed(3)} > ${max} — ${run.clsWorst ?? "unknown element"}`);
+    }
+  }
+
   return { fails, warns, slowest };
 }
 
@@ -777,7 +849,23 @@ for (const theme of themes) {
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
 
-    const run = { url, theme, tag, got: null, states: null, hover: null, focus: null, fails: [], warns: [], errors };
+    const run = { url, theme, tag, got: null, states: null, hover: null, focus: null, copy: null, cls: null, clsWorst: null, fails: [], warns: [], errors };
+    // Installed before the app boots: a shift that happens in the first frame is the one that matters.
+    await page.addInitScript(() => {
+      window.__cls = { value: 0, worst: null };
+      try {
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries()) {
+            if (e.hadRecentInput) continue;
+            window.__cls.value += e.value;
+            const src = e.sources && e.sources[0] && e.sources[0].node;
+            if (src && e.value > (window.__cls.worst?.value ?? 0)) {
+              window.__cls.worst = { value: e.value, el: (src.outerHTML || "").slice(0, 90) };
+            }
+          }
+        }).observe({ type: "layout-shift", buffered: true });
+      } catch {}
+    });
     try {
       await page.goto(url, { waitUntil: "load", timeout: 30_000 });
       await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
@@ -796,6 +884,12 @@ for (const theme of themes) {
       run.focus = await probeFocus(page);
       run.hover = await probeHover(page);
       run.phone = await probePhone(page);
+      run.copy = await probeCopy(page);
+      // Settle: a late font swap, a data fetch or a lazy image is exactly the shift being measured.
+      await page.waitForTimeout(600);
+      const cls = await page.evaluate(() => window.__cls ?? null).catch(() => null);
+      run.cls = cls ? Math.round(cls.value * 1000) / 1000 : null;
+      run.clsWorst = cls?.worst?.el ?? null;
       const verdict = assertPage(run);
       run.fails = verdict.fails;
       run.warns = verdict.warns;
@@ -912,6 +1006,9 @@ if (jsonOut) {
         hover: r.hover,
         focus: r.focus,
         states: r.states,
+        copy: r.copy,
+        cls: r.cls,
+        clsWorst: r.clsWorst,
       } : null,
       fails: r.fails,
       warns: r.warns,

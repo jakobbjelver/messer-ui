@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "type": "registry:block",
+  "name": "stat-strip",
+  "title": "Messer UI — stat strip",
+  "description": "A row of stats as one hairline grid: 1px gaps on --border, each cell a Stat, labels on the meta spec. The arrangement every app built by hand (and once at 9.5px, below the §19 floor).",
+  "files": [
+    {
+      "path": "registry/stat-strip/stat-strip.tsx",
+      "type": "registry:ui",
+      "target": "components/ui/stat-strip.tsx"
+    }
+  ],
+  "dependencies": []
+}

@@ -1,0 +1,17 @@
+{
+  "$description": "Measured budgets for the things prose cannot enforce. app-conformance reports the numbers on every route and compares them to the surface's ceiling; a baseline in the app's .messer-ui.json (uiBaseline) is the ratchet: a route may not get worse than the day the baseline was taken. enforcement=warn until canon-coverage reads zero, then fail.",
+  "enforcement": "warn",
+  "clsMax": 0.1,
+  "surfaces": {
+    "dashboard": {
+      "monoShareMax": 0.05,
+      "longTextChars": 160,
+      "longTextMax": 12
+    },
+    "display": {
+      "monoShareMax": 0.015,
+      "longTextChars": 120,
+      "longTextMax": 4
+    }
+  }
+}

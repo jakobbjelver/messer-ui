@@ -297,6 +297,10 @@ if (browser) await browser.close();
 
 // static pass
 if (app) {
+  if (!fs.existsSync(app)) {
+    console.error(`check: --app ${app} does not exist — a walk of nothing is a false green`);
+    process.exit(1);
+  }
   // Walk the whole app: repos in this family keep source under src/, app/, web/ or packages/, and a
   // scanner pointed at a fixed directory goes quietly green on everything else.
   const SKIP_DIRS = new Set(["node_modules", ".next", ".git", ".messer-ui", "dist", "build", "out",
@@ -350,6 +354,8 @@ if (app) {
     lucide: /from\s+["']lucide-react["']/,
   };
   const banned = Object.entries(ICON_IMPORT).filter(([k]) => k !== family);
+  const OVERLAY_CAP = JSON.parse(fs.readFileSync(path.join(ROOT, "canon/states.json"), "utf8"))
+    .motion?.overlayDurationMaxMs ?? 280;
   for (const file of sourceFiles.filter((f) => !f.includes("/styles/messer/"))) {
     const src = fs.readFileSync(file, "utf8");
     const rel = path.relative(app, file);
@@ -366,6 +372,20 @@ if (app) {
     // action whenever the label is tapped anywhere — the password field regenerated its value on iOS
     // while every desktop click looked correct. Nested fields are legal HTML but steal the activation,
     // so they warn; a button or link is always a failure.
+    // R24 — an overlay may not outlast the canon. shadcn ships `duration-500` on the sheet/dialog
+    // atoms; that is the 500ms sheet Jakob calls slow, and it survived because nothing measured a
+    // closed overlay. The cap is `motion.overlayDurationMaxMs` (280, the measured Sound reference).
+    if (/(sheet|dialog|drawer|popover|toast|sonner)/i.test(rel)) {
+      for (const m of code.matchAll(/\bduration-\[?(\d+)/g)) {
+        const ms = Number(m[1]);
+        if (ms > OVERLAY_CAP) fails.push(`${rel}: R24 overlay duration ${ms}ms > ${OVERLAY_CAP}ms (--dur-slow) — use the block's motion`);
+      }
+      for (const m of code.matchAll(/(?:transition|animation)-duration:\s*(\d+)ms/g)) {
+        const ms = Number(m[1]);
+        if (ms > OVERLAY_CAP) fails.push(`${rel}: R24 overlay duration ${ms}ms > ${OVERLAY_CAP}ms (--dur-slow)`);
+      }
+    }
+
     for (const m of code.matchAll(/<label\b[^>]*>([\s\S]{0,2000}?)<\/label>/g)) {
       const inner = m[1];
       const control = /<(button|a|select|textarea)\b/.exec(inner);
@@ -397,6 +417,9 @@ if (app) {
   }
   for (const s of census.shapes) {
     warns.push(`${s.file}: ${s.label} page built by hand (R17) — the canon ships '${s.block}'; install it or declare the deviation`);
+  }
+  for (const s of census.solo) {
+    warns.push(`${s.file}: the ${s.atom} atom is composed by hand (R23) — the shared shape is the '${s.block}' block; compose it, or declare the deviation`);
   }
   for (const l of census.locals) {
     if (!l.declared) warns.push(`${l.file}: local component '${l.name}' (R17) — contribute it to registry/<name>, or declare it in .messer-ui.json`);
