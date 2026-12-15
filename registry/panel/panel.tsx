@@ -190,10 +190,10 @@ export function Panel({
           if (keepLive && (event.target as HTMLElement).closest(keepLive)) event.preventDefault();
         }}
         className={[
-          "flex flex-col gap-0 border-[var(--border-strong)] bg-[var(--surface)] p-0",
+          "flex flex-col gap-0 overflow-hidden border-[var(--border-strong)] bg-[var(--surface)] p-0",
           "shadow-(--shadow-pop) ease-(--ease)",
           "data-[state=open]:duration-[280ms] data-[state=closed]:duration-[180ms]",
-          resolved === "right" ? `${WIDTH[width]} sm:max-w-none` : "max-h-[86dvh] w-full",
+          resolved === "right" ? `${WIDTH[width]} sm:max-w-none` : "h-[86dvh] w-full",
           className ?? "",
         ].join(" ").trim()}
       >
