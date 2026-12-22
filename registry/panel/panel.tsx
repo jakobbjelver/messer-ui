@@ -135,6 +135,17 @@ export function Panel({
   }, [open, tabbed, children]);
   const gesture = useRef<{ y: number; t: number; live: boolean } | null>(null);
 
+  // One drag-to-dismiss leaves dragY at innerHeight; without this reset the
+  // next open of ANY Panel mounts already translated off the bottom of the
+  // screen (measured top = 962px in an 844px viewport).
+  useEffect(() => {
+    if (!open) {
+      setDragY(0);
+      setDragging(false);
+      gesture.current = null;
+    }
+  }, [open]);
+
   const dragStart = (event: React.PointerEvent) => {
     gesture.current = { y: event.clientY, t: performance.now(), live: true };
     setDragging(true);
@@ -163,14 +174,19 @@ export function Panel({
     <Sheet open={open} onOpenChange={onOpenChange} modal={modal}>
       {/* The scrim is its own portal, before the content's: a fixed element inside the panel would be
           positioned against the panel's enter transform, and the content portal is appended after
-          this one, so the panel paints above it. Dismisses on press, like a modal backdrop. */}
+          this one, so the panel paints above it. Dismisses on press, like a modal backdrop.
+          The fixed element itself is transparent and the veil sits on a child: Safari 26 tints its
+          status bar from a fixed element's background-color at the edge, and a backdrop-filter on
+          that element stops the sampling — either way the page's own tint would lose to this box. */}
       <SheetPortal>
         <div
           data-slot="panel-scrim"
-          className="fixed inset-0 z-50 bg-black/40 supports-backdrop-filter:backdrop-blur-sm"
+          className="fixed inset-0 z-50"
           onClick={() => onOpenChange(false)}
           aria-hidden="true"
-        />
+        >
+          <div className="absolute inset-0 bg-black/40 supports-backdrop-filter:backdrop-blur-sm" />
+        </div>
       </SheetPortal>
       <SheetContent
         data-slot="panel"
@@ -193,7 +209,7 @@ export function Panel({
           "flex flex-col gap-0 overflow-hidden border-[var(--border-strong)] bg-[var(--surface)] p-0",
           "shadow-(--shadow-pop) ease-(--ease)",
           "data-[state=open]:duration-[280ms] data-[state=closed]:duration-[180ms]",
-          resolved === "right" ? `${WIDTH[width]} sm:max-w-none` : "h-[86dvh] w-full",
+          resolved === "right" ? `${WIDTH[width]} sm:max-w-none` : "max-h-[86dvh] w-full",
           className ?? "",
         ].join(" ").trim()}
       >
@@ -234,8 +250,8 @@ export function Panel({
         {tabbed ? (
           children
         ) : (
-          <div data-slot="panel-scrollwrap" ref={wrapRef} className="relative min-h-0 flex-1">
-            <div data-slot="panel-body" ref={bodyRef} className="h-full overflow-y-auto overflow-x-hidden">
+          <div data-slot="panel-scrollwrap" ref={wrapRef} className="relative min-h-0 flex-auto">
+            <div data-slot="panel-body" ref={bodyRef} className="min-h-0 overflow-y-auto overflow-x-hidden">
               {children}
             </div>
           </div>
