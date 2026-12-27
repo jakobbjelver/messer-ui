@@ -3,7 +3,7 @@
 # and no runtime of its own. The audit measures its gates through messer-ui's own scripts.
 
 schema: 1
-standard: "1.3"
+standard: "1.4"
 name: "messer-ui"
 display: "Messer UI"
 family: "messer"
