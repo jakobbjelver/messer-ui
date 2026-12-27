@@ -487,9 +487,10 @@ const blockItems = [
     name: "settings-page",
     title: "Messer UI — settings page",
     description:
-      "One page-level Save with a count; rows carry provenance (default / custom / env) and their own error.",
+      "Paste's settings page as the block: eyebrow, mono count line, groups, rows with provenance (default / custom / env) and a fixed marker slot, and a bar that appears only while something is unsaved. Container-queried, so it fits a 440px panel without an override.",
     files: [
       { path: "registry/settings-page/settings-page.tsx", type: "registry:ui", target: "components/ui/settings-page.tsx" },
+      { path: "registry/settings-page/settings-group.tsx", type: "registry:ui", target: "components/ui/settings-group.tsx" },
       { path: "registry/settings-page/settings-row.tsx", type: "registry:ui", target: "components/ui/settings-row.tsx" },
     ],
     dependencies: [],
@@ -579,6 +580,28 @@ const recipeItems = [
     description:
       "The shell's actions cluster: the settings gear with the canon's one selected treatment (accent tint + 2px leading rule + aria-current), the theme toggle, then page actions. Replaces the three different gear treatments the apps invented (filled, nav underline, inert).",
     files: [{ path: "registry/header-actions/header-actions.tsx", type: "registry:ui", target: "components/ui/header-actions.tsx" }],
+    dependencies: [],
+  },
+  {
+    name: "activity-calendar",
+    title: "Messer UI — activity calendar",
+    description:
+      "A month grid (Monday first) with a built-in activity heatmap: seven columns of day buttons, heat from a 0–4 level per date mixed from --foreground over --surface so light and dark come for free. Today outlined, selected outlined twice, future days disabled, no date library.",
+    files: [
+      {
+        path: "registry/activity-calendar/activity-calendar.tsx",
+        type: "registry:ui",
+        target: "components/ui/activity-calendar.tsx",
+      },
+    ],
+    dependencies: [],
+  },
+  {
+    name: "bar-chart",
+    title: "Messer UI — bar chart",
+    description:
+      "A dependency-free vertical bar chart: one CSS column per bar, height a percentage of the largest value, bars in --foreground on a --border baseline, mono labels, value in each bar's title and a visually hidden table for screen readers.",
+    files: [{ path: "registry/bar-chart/bar-chart.tsx", type: "registry:ui", target: "components/ui/bar-chart.tsx" }],
     dependencies: [],
   },
 ].map((b) => ({ ...base, type: "registry:block", ...b }));

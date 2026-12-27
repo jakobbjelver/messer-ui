@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "type": "registry:block",
+  "name": "activity-calendar",
+  "title": "Messer UI — activity calendar",
+  "description": "A month grid (Monday first) with a built-in activity heatmap: seven columns of day buttons, heat from a 0–4 level per date mixed from --foreground over --surface so light and dark come for free. Today outlined, selected outlined twice, future days disabled, no date library.",
+  "files": [
+    {
+      "path": "registry/activity-calendar/activity-calendar.tsx",
+      "type": "registry:ui",
+      "target": "components/ui/activity-calendar.tsx"
+    }
+  ],
+  "dependencies": []
+}

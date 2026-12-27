@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "type": "registry:block",
+  "name": "bar-chart",
+  "title": "Messer UI — bar chart",
+  "description": "A dependency-free vertical bar chart: one CSS column per bar, height a percentage of the largest value, bars in --foreground on a --border baseline, mono labels, value in each bar's title and a visually hidden table for screen readers.",
+  "files": [
+    {
+      "path": "registry/bar-chart/bar-chart.tsx",
+      "type": "registry:ui",
+      "target": "components/ui/bar-chart.tsx"
+    }
+  ],
+  "dependencies": []
+}
