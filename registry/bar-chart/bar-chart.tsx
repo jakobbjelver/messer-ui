@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { HybridTooltip, HybridTooltipContent, HybridTooltipTrigger } from "./hybrid-tooltip";
+
 export type BarDatum = { label: string; value: number; hint?: ReactNode };
 
 export type BarChartProps = {
@@ -18,8 +20,9 @@ export type BarChartProps = {
 /**
  * A small vertical bar chart with no dependency: one CSS column per bar, its height a
  * percentage of the largest value. Bars use the ink token (so the theme switch is free);
- * a zero bar keeps a 1px mark on the baseline. Every bar carries its value in `title`,
- * and a visually hidden table gives screen readers the same series.
+ * a zero bar keeps a 1px mark on the baseline. Each bar is focusable and carries its
+ * value in a HybridTooltip (never a native title), and a visually hidden table gives
+ * screen readers the same series.
  */
 export function BarChart({
   data,
@@ -41,22 +44,30 @@ export function BarChart({
         {data.map((d, i) => {
           const pct = Math.max(0, Math.min(100, (d.value / top) * 100));
           return (
-            <div
-              key={`${d.label}-${i}`}
-              className="flex min-w-0 flex-col items-center justify-end gap-1.5"
-              title={`${d.label}: ${d.hint ?? format(d.value)}`}
-            >
-              <div className="flex w-full items-end justify-center border-b border-[var(--border)]" style={{ height }}>
-                <span
-                  aria-hidden="true"
-                  className={
-                    d.value > 0
-                      ? "block w-full max-w-6 bg-[var(--foreground)]"
-                      : "block w-full max-w-6 bg-[var(--border)]"
-                  }
-                  style={{ height: d.value > 0 ? `${Math.max(pct, 1.5)}%` : "1px" }}
-                />
-              </div>
+            <div key={`${d.label}-${i}`} className="flex min-w-0 flex-col items-center justify-end gap-1.5">
+              <HybridTooltip>
+                <HybridTooltipTrigger asChild>
+                  <div
+                    tabIndex={0}
+                    aria-label={`${d.label}: ${d.hint ?? format(d.value)}`}
+                    className="flex w-full items-end justify-center border-b border-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+                    style={{ height }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={
+                        d.value > 0
+                          ? "block w-full max-w-6 bg-[var(--foreground)]"
+                          : "block w-full max-w-6 bg-[var(--border)]"
+                      }
+                      style={{ height: d.value > 0 ? `${Math.max(pct, 1.5)}%` : "1px" }}
+                    />
+                  </div>
+                </HybridTooltipTrigger>
+                <HybridTooltipContent side="top">
+                  <span className="font-mono">{d.label}</span>: {d.hint ?? format(d.value)}
+                </HybridTooltipContent>
+              </HybridTooltip>
               <span className="max-w-full truncate font-mono text-[10.5px] leading-none text-[var(--text-3)]">
                 {d.label}
               </span>

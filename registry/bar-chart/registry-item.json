@@ -3,7 +3,7 @@
   "type": "registry:block",
   "name": "bar-chart",
   "title": "Messer UI — bar chart",
-  "description": "A dependency-free vertical bar chart: one CSS column per bar, height a percentage of the largest value, bars in --foreground on a --border baseline, mono labels, value in each bar's title and a visually hidden table for screen readers.",
+  "description": "A dependency-free vertical bar chart: one CSS column per bar, height a percentage of the largest value, bars in --foreground on a --border baseline, mono labels, each bar focusable with its value in a HybridTooltip plus a visually hidden table for screen readers.",
   "files": [
     {
       "path": "registry/bar-chart/bar-chart.tsx",
