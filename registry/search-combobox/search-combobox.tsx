@@ -15,12 +15,16 @@ export type ComboboxOption = {
   /** Leading glyph (16 px, currentColor). */
   icon?: ReactNode;
   disabled?: boolean;
+  /** A trailing action (e.g. a dropdown trigger); kept outside the option button. */
+  trailing?: ReactNode;
 };
 
 /**
  * A searchable single-select combobox: a 32 px trigger showing the current
  * choice, opening a popover with a filter input and a listbox. Arrow keys move
- * the active row, Enter picks it, Escape closes (Radix). No filtering library.
+ * the active row, Enter picks it, Escape closes (Radix). Options may carry a
+ * trailing action (rendered as a sibling outside the option button) and the
+ * footer may be a function of the query ("Create tag …").
  */
 export function Combobox({
   options,
@@ -45,14 +49,15 @@ export function Combobox({
   id?: string;
   className?: string;
   disabled?: boolean;
-  /** Extra content under the list (e.g. a "Create …" action). */
-  footer?: ReactNode;
+  /** Extra content under the list; a function receives the current query. */
+  footer?: ReactNode | ((query: string) => ReactNode);
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const listId = useId();
   const selected = options.find((o) => o.value === value);
+  const footerNode = typeof footer === "function" ? footer(query) : footer;
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -148,37 +153,47 @@ export function Combobox({
             <p className="m-0 px-2 py-3 text-sm text-[var(--text-2)]">{emptyText}</p>
           ) : (
             matches.map((option, i) => (
-              <button
+              <div
                 key={option.value}
-                type="button"
-                role="option"
-                aria-selected={option.value === value}
-                disabled={option.disabled}
+                role="none"
                 onMouseEnter={() => setActive(i)}
-                onClick={() => pick(option)}
                 className={[
-                  "flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-2 py-1.5 text-left text-sm transition-colors",
+                  "flex items-center gap-1 transition-colors",
                   i === active ? "bg-[var(--surface-2)]" : "bg-transparent",
-                  option.disabled ? "cursor-not-allowed opacity-50" : "",
                 ]
                   .join(" ")
                   .trim()}
               >
-                {option.icon ? <span className="flex shrink-0 text-[var(--text-2)]">{option.icon}</span> : null}
-                <span className="grid min-w-0 flex-1 gap-0.5">
-                  <span className="truncate">{option.label}</span>
-                  {option.description ? (
-                    <span className="truncate font-mono text-[10.5px] text-[var(--text-3)]">{option.description}</span>
-                  ) : null}
-                </span>
-                {option.value === value ? <Check size={14} aria-hidden="true" className="shrink-0" /> : null}
-              </button>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={option.value === value}
+                  disabled={option.disabled}
+                  onClick={() => pick(option)}
+                  className={[
+                    "flex min-w-0 flex-1 cursor-pointer items-center gap-2 border-0 bg-transparent px-2 py-1.5 text-left text-sm",
+                    option.disabled ? "cursor-not-allowed opacity-50" : "",
+                  ]
+                    .join(" ")
+                    .trim()}
+                >
+                  {option.icon ? <span className="flex shrink-0 text-[var(--text-2)]">{option.icon}</span> : null}
+                  <span className="grid min-w-0 flex-1 gap-0.5">
+                    <span className="truncate">{option.label}</span>
+                    {option.description ? (
+                      <span className="truncate font-mono text-[10.5px] text-[var(--text-3)]">{option.description}</span>
+                    ) : null}
+                  </span>
+                  {option.value === value ? <Check size={14} aria-hidden="true" className="shrink-0" /> : null}
+                </button>
+                {option.trailing ? <span className="shrink-0 pr-1">{option.trailing}</span> : null}
+              </div>
             ))
           )}
         </div>
-        {footer ? (
+        {footerNode ? (
           <div className="border-t border-[var(--border)] p-1" onClick={() => setOpen(false)}>
-            {footer}
+            {footerNode}
           </div>
         ) : null}
       </PopoverContent>

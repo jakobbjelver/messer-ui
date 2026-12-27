@@ -586,7 +586,7 @@ const recipeItems = [
     name: "search-combobox",
     title: "Messer UI — search combobox",
     description:
-      "A searchable single-select combobox: a 32px trigger showing the current choice opens a popover with a filter input and a listbox (arrow keys, Enter, Escape via Radix). Options carry a label, optional description, leading icon and disabled flag; an optional footer slot sits under the list. Named search-combobox so it never collides with an app's local `combobox.tsx` in the block gate.",
+      "A searchable single-select combobox: a 32px trigger showing the current choice opens a popover with a filter input and a listbox (arrow keys, Enter, Escape via Radix). Options carry a label, optional description, leading icon, disabled flag and an optional trailing action rendered outside the option button (e.g. an ellipsis menu); the footer slot may be a function of the current query (\"Create tag …\"). Named search-combobox so it never collides with an app's local `combobox.tsx` in the block gate.",
     files: [{ path: "registry/search-combobox/search-combobox.tsx", type: "registry:ui", target: "components/ui/search-combobox.tsx" }],
     dependencies: ["@phosphor-icons/react"],
   },
