@@ -175,6 +175,16 @@
     "apple-touch-icon.png": "sha256:8c6227d0b783b579b14dd9094f26a38021312d51bbbf6bb6518c5dc271f37630",
     "banner": null
   },
+  "timeline": {
+    "favicon.svg": "sha256:f535eb88d7490eb6171f473342bad17f12478b4f3e219f343cfc49b4d5692b9c",
+    "favicon-dark.svg": "sha256:7bc6e969f3d7007456f178d8a9ecfae0031b5cd2058541af060a4978e7654735",
+    "favicon-32.png": "sha256:5b3df85e217f0c47b2667f3448ba22ae5f17e46c62b07ab6e555864da48c9f2b",
+    "apple-touch-icon.png": "sha256:55f31f8259ead37f5779db83096f90c3c85b5bd596be800df56946b688117866",
+    "banner": {
+      "hash": "sha256:b63324e2415178f7d3b64edb7c5f6a915dd50cd3423b023e57d35c874fd5fa63",
+      "pitch": "A single-user day timeline for your own location history."
+    }
+  },
   "transcode": {
     "favicon.svg": "sha256:f01522620df64ea30f9d00d9c7e3a4dafc73215a9b0f01029563463d1aef4e68",
     "favicon-dark.svg": "sha256:09a7f25884fc0f3ef7b0c807f2814b708f22557af6be465f876fb2e349f8329b",

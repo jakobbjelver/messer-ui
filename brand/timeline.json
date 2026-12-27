@@ -1,0 +1,12 @@
+{
+  "project": "timeline",
+  "title": "Timeline",
+  "pitch": "A single-user day timeline for your own location history.",
+  "mark": {
+    "glyph": "Path"
+  },
+  "accent": {
+    "light": "oklch(0.30 0.008 260)",
+    "dark": "oklch(0.92 0.004 260)"
+  }
+}
