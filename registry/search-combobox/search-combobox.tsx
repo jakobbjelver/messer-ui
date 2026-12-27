@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState, type ReactNode } from "react";
-import { CaretUpDown, Check, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
+import { CaretDown, Check, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 
 import { Button } from "./button";
 import { Input } from "./input";
@@ -118,7 +118,7 @@ export function Combobox({
               <span className="truncate text-[var(--text-3)]">{placeholder}</span>
             )}
           </span>
-          <CaretUpDown size={14} aria-hidden="true" className="shrink-0 text-[var(--text-3)]" />
+          <CaretDown size={14} aria-hidden="true" className="shrink-0 text-[var(--text-3)]" />
         </Button>
       </PopoverTrigger>
       <PopoverContent

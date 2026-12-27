@@ -150,7 +150,7 @@ export function IconPicker({
             )}
           </button>
         </PopoverTrigger>
-        <PopoverContent align="start" side="bottom" className="z-[60] w-[min(320px,calc(100vw-48px))] p-2">
+        <PopoverContent align="end" side="top" collisionPadding={8} className="z-[60] w-[min(320px,calc(100vw-48px))] p-2">
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}

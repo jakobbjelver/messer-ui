@@ -779,14 +779,14 @@
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "type": "registry:block",
-      "name": "combobox",
-      "title": "Messer UI — combobox",
-      "description": "A searchable single-select combobox: a 32px trigger showing the current choice opens a popover with a filter input and a listbox (arrow keys, Enter, Escape via Radix). Options carry a label, optional description, leading icon and disabled flag; an optional footer slot sits under the list.",
+      "name": "search-combobox",
+      "title": "Messer UI — search combobox",
+      "description": "A searchable single-select combobox: a 32px trigger showing the current choice opens a popover with a filter input and a listbox (arrow keys, Enter, Escape via Radix). Options carry a label, optional description, leading icon and disabled flag; an optional footer slot sits under the list. Named search-combobox so it never collides with an app's local `combobox.tsx` in the block gate.",
       "files": [
         {
-          "path": "registry/combobox/combobox.tsx",
+          "path": "registry/search-combobox/search-combobox.tsx",
           "type": "registry:ui",
-          "target": "components/ui/combobox.tsx"
+          "target": "components/ui/search-combobox.tsx"
         }
       ],
       "dependencies": [
