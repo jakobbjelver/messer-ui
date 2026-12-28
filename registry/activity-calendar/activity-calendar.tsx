@@ -10,7 +10,15 @@ export type ActivityCalendarProps = {
    * Dates absent from the map have no data and stay plain; values are clamped.
    */
   levels?: Record<string, number>;
+  /** Range start (YYYY-MM-DD); an endpoint stays outlined and the span is tinted. */
+  rangeStart?: string;
+  /** Range end (YYYY-MM-DD); omit while choosing the end. */
+  rangeEnd?: string;
+  /** Preview end while choosing a range; drawn as a lighter span from `rangeStart`. */
+  rangeHover?: string;
   onSelect: (date: string) => void;
+  /** Called with a day on pointer enter/focus, and undefined when the pointer leaves the grid. */
+  onHover?: (date?: string) => void;
   /** Accessible description of a day, e.g. "25 September 2026, 85.8 km"; defaults to the date. */
   describe?: (date: string, level: number | undefined) => string | undefined;
   className?: string;
@@ -48,21 +56,38 @@ export function monthCells(month: string): Array<Cell | null> | null {
  * per day. The heat is a foreground/surface mix derived from the level (0–4), so the grid
  * follows light/dark with the rest of the page; the level is also on `data-level`. Today
  * gets a foreground border, the selected day a second outline, future days are disabled,
- * and out-of-month cells are blank. No date library.
+ * and out-of-month cells are blank. Range mode outlines both endpoints (`rangeStart` /
+ * `rangeEnd`) and tints the days between them, with `rangeHover` previewing the end while
+ * picking. No date library.
  */
 export function ActivityCalendar({
   month,
   today,
   selected,
   levels,
+  rangeStart,
+  rangeEnd,
+  rangeHover,
   onSelect,
+  onHover,
   describe,
   className,
 }: ActivityCalendarProps) {
   const cells = monthCells(month);
   if (!cells) return null;
+  const previewEnd = rangeEnd ?? rangeHover;
+  let spanLo = "";
+  let spanHi = "";
+  if (rangeStart && previewEnd) {
+    spanLo = rangeStart <= previewEnd ? rangeStart : previewEnd;
+    spanHi = rangeStart <= previewEnd ? previewEnd : rangeStart;
+  }
   return (
-    <div data-slot="activity-calendar" className={["grid gap-1.5", className ?? ""].join(" ").trim()}>
+    <div
+      data-slot="activity-calendar"
+      className={["grid gap-1.5", className ?? ""].join(" ").trim()}
+      onMouseLeave={onHover ? () => onHover(undefined) : undefined}
+    >
       <div className="grid grid-cols-7 gap-1.5" aria-hidden="true">
         {WEEKDAYS.map((w) => (
           <span
@@ -80,9 +105,13 @@ export function ActivityCalendar({
           const level = raw === undefined ? undefined : Math.max(0, Math.min(4, raw));
           const future = today !== undefined && c.date > today;
           const isToday = today === c.date;
-          const isSelected = selected === c.date;
+          const isEndpoint = rangeStart === c.date || rangeEnd === c.date;
+          const isSelected = selected === c.date || isEndpoint;
+          const inRange = Boolean(spanLo && c.date >= spanLo && c.date <= spanHi && !isEndpoint);
+          const preview = inRange && !rangeEnd;
           const label = describe?.(c.date, level) ?? c.date;
-          const dark = level !== undefined && level >= 3;
+          const endpointRange = isEndpoint && Boolean(rangeStart || rangeEnd);
+          const dark = endpointRange || (level !== undefined && level >= 3 && !isSelected);
           const classes = [
             "relative grid aspect-square place-items-center border font-mono text-[11px] leading-none tabular-nums transition-colors",
             dark ? "text-[var(--surface)]" : "text-[var(--foreground)]",
@@ -95,6 +124,14 @@ export function ActivityCalendar({
           ]
             .join(" ")
             .trim();
+          const style =
+            endpointRange
+              ? { backgroundColor: "color-mix(in oklab, var(--foreground) 86%, var(--surface))" }
+              : inRange
+                ? { backgroundColor: `color-mix(in oklab, var(--foreground) ${preview ? 6 : 10}%, var(--surface))` }
+                : level !== undefined
+                  ? { backgroundColor: `color-mix(in oklab, var(--foreground) ${FILLS[level]}%, var(--surface))` }
+                  : undefined;
           return (
             <button
               key={c.date}
@@ -102,15 +139,14 @@ export function ActivityCalendar({
               disabled={future}
               className={classes}
               data-level={level}
+              data-range={isSelected && (rangeStart || rangeEnd) ? "endpoint" : inRange ? "in" : undefined}
               aria-label={label}
               aria-pressed={isSelected}
               aria-current={isToday ? "date" : undefined}
               onClick={() => onSelect(c.date)}
-              style={
-                level !== undefined
-                  ? { backgroundColor: `color-mix(in oklab, var(--foreground) ${FILLS[level]}%, var(--surface))` }
-                  : undefined
-              }
+              onMouseEnter={onHover ? () => onHover(c.date) : undefined}
+              onFocus={onHover ? () => onHover(c.date) : undefined}
+              style={style}
             >
               {c.day}
             </button>
