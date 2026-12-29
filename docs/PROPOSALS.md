@@ -194,3 +194,28 @@ One trap found and closed while measuring: `check.mjs --app <missing dir>` walke
 reported green. A gate that passes on a path that does not exist is worse than no gate; it now exits 1.
 
 Version: 2.10.0. `npm run check` green, `selftest 18/18`, `typecheck-blocks 34/0`, `shadcn-sync 0 unadvised`.
+
+## The 2026-12-29 round — a declared §17 exemption
+
+### P1 — `messer-news` `.k-label`: a caps sans label on the paper (R5)
+
+- **Surface.** `messer-news` `web/src/styles/paper.css:104-112` — `.k-label` is Golos (`--sans`)
+  600, 11px, tracking `.09em`, uppercase. It is every eyebrow, section head and byline separator
+  on `/`, `/e/$date`, `/ledger/$date` and `/print/$date`.
+- **Measured cost.** `app-conformance --url http://127.0.0.1:3010/` reports 142 R5 failures on `/`:
+  the probe asserts 10.5px, JetBrains Mono, uppercase, `.1em`, weight 500 — five assertions per
+  label — and every eyebrow on the edition front and the ledger sheets misses all five.
+- **Why the canon.** §17 already names News's kicker "cut harder than the canon label" as a
+  standing precedent, but the rule stays prose: the R5 probe cannot see a declared override, so a
+  declared departure reads exactly like an undeclared one. On a paper a caps label is a heading,
+  not a machine id, and any document-shaped app (a deck, a print sheet) meets the same wall.
+  `messer-news` declares it in its own `MESSER.md` §17 (2026-12-29), scoped to the paper's
+  eyebrows and sheets, exit: drop when `.k-label` moves to the meta spec or the canon admits a
+  caps sans label.
+- **Shape.** The R5 meta-label probe honours a §17 declaration the way it already honours a
+  `data-device-object` subtree: an app whose `MESSER.md` §17 names the label class and its rule
+  is measured against the declared spec (caps sans, 11px/600, `.09em`) instead of the mono spec —
+  or the canon admits a document-surface label as a second allowed label, which a literal probe
+  can read.
+- **Rule id.** R5 (app-conformance meta-label probe, `scripts/app-conformance.mjs:610-616`); the
+  override itself is declared in `messer-news/MESSER.md` §17, not a canon change.
