@@ -1,0 +1,12 @@
+{
+  "project": "music",
+  "title": "Music",
+  "pitch": "The curator and the memory of your music library.",
+  "mark": {
+    "glyph": "MusicNotes"
+  },
+  "accent": {
+    "light": "oklch(0.30 0.008 260)",
+    "dark": "oklch(0.92 0.004 260)"
+  }
+}
