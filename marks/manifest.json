@@ -16,16 +16,6 @@
     "apple-touch-icon.png": "sha256:04e3bd3127dddcf807f61d0fabec68f8642706ac4af48b508ad50297a9004dcd",
     "banner": null
   },
-  "crate": {
-    "favicon.svg": "sha256:0e8681535ef2fcd7db814fd621a1507b70095f660202ed1e6c3f9ee0b325ee31",
-    "favicon-dark.svg": "sha256:fcc02cdc2d1be7b7672197f6e6c0e6159de4e2ce82a9ce3e16cea20d046da637",
-    "favicon-32.png": "sha256:5fdc5bafb57b8c6addca014cc6d98669a3bfaaf5c6e161d82c6cba2e13d23570",
-    "apple-touch-icon.png": "sha256:9fdced7121d952694dc9953b3036cfb8398f07c713ed614e300fd40b5a2bc2e6",
-    "banner": {
-      "hash": "sha256:c84d2929f4a238f66f834c4c9ba9ab8f673d4140904cec5a6293f66e90c341ce",
-      "pitch": "Eight records at a time; keep only what stays."
-    }
-  },
   "frame": {
     "favicon.svg": "sha256:2079f47fa4fbf951794a6a3d6ded8720e78c7e2ef909e6ddb89565cdb04fba16",
     "favicon-dark.svg": "sha256:fe0cc19584fcb4abcfc93120c290cf4fdbc36b7392927ee6c0dfdec034799cac",
